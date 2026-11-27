@@ -50,6 +50,6 @@
     <menuitem id="hr_employee_job_assignment_menu"
               action="hr_employee_job_assignment_action"
               parent="hr.menu_hr_root"
-              groups="hr.group_hr_user"
+              groups="hr.group_hr_user,hr_crucianelli.group_sector_manager"
               sequence="5"/>
 </odoo>

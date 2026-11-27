@@ -39,6 +39,22 @@ class HrEmployeeJobAssignment(models.Model):
     date_end = fields.Date(string="Hasta", help="Vacío: vigente sin fecha de fin.")
     is_current = fields.Boolean(string="Vigente", compute="_compute_is_current")
 
+    def write(self, vals):
+        """Vuelve a verificar el acceso después de escribir si cambia el sector.
+
+        Las reglas de registro se evalúan sobre los valores de antes: sin esta verificación, un
+        responsable de sector podría pasar una asignación de su sector a otro (cambiando el sector o un
+        puesto de otro sector). La app lo rechazaba igual (`canKeepSectorOnUpdate`).
+
+        @param vals Valores a escribir.
+        @return True.
+        @throws AccessError El registro quedó en un sector al que el usuario no tiene acceso.
+        """
+        res = super().write(vals)
+        if not self.env.su and {"department_id", "job_id", "employee_id"} & vals.keys():
+            self.check_access("write")
+        return res
+
     @api.depends("job_id")
     def _compute_department_id(self):
         """Toma el sector del puesto; si el puesto no tiene sector, deja el que había."""
