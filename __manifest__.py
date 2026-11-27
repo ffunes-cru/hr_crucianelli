@@ -9,7 +9,10 @@
         "hr",
     ],
     "data": [
+        "security/ir.model.access.csv",
+        "security/hr_crucianelli_security.xml",
         "views/hr_employee_views.xml",
+        "views/hr_employee_job_assignment_views.xml",
     ],
     "application": False,
     "installable": True,

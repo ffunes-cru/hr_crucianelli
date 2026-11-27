@@ -85,6 +85,19 @@ class HrEmployee(models.Model):
         tracking=True,
         help="Forma parte de la Dirección de la empresa.",
     )
+    job_assignment_ids = fields.One2many(
+        "hr.employee.job.assignment",
+        "employee_id",
+        string="Puestos secundarios (historial)",
+        groups="hr.group_hr_user",
+    )
+    secondary_job_ids = fields.Many2many(
+        "hr.job",
+        string="Puestos secundarios",
+        compute="_compute_secondary_job_ids",
+        groups="hr.group_hr_user",
+        help="Puestos secundarios vigentes hoy.",
+    )
 
     # Un entero vacío se guarda como 0, no como NULL: por eso el legajo se filtra con `<> 0`.
     # Los empleados archivados (egresados) no cuentan, para poder reingresar con el mismo legajo.
@@ -120,6 +133,13 @@ class HrEmployee(models.Model):
         for employee in self:
             if employee.legajo < 0:
                 raise ValidationError(f"El legajo de '{employee.name}' no puede ser negativo.")
+
+    @api.depends("job_assignment_ids.date_start", "job_assignment_ids.date_end", "job_assignment_ids.job_id")
+    @api.depends_context("date")
+    def _compute_secondary_job_ids(self):
+        """Puestos de las asignaciones secundarias vigentes hoy."""
+        for employee in self:
+            employee.secondary_job_ids = employee.job_assignment_ids.filtered("is_current").job_id
 
     @api.constrains("additional_department_ids", "company_id")
     def _check_additional_departments_company(self):

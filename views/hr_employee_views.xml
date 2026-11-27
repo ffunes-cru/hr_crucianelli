@@ -16,6 +16,19 @@
             <field name="identification_id" position="after">
                 <field name="cuil"/>
             </field>
+            <page name="work_information" position="after">
+                <page name="job_assignments" string="Puestos secundarios" groups="hr.group_hr_user">
+                    <field name="job_assignment_ids" context="{'default_employee_id': id}">
+                        <list editable="bottom" decoration-muted="not is_current">
+                            <field name="job_id"/>
+                            <field name="department_id"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="is_current"/>
+                        </list>
+                    </field>
+                </page>
+            </page>
         </field>
     </record>
 
