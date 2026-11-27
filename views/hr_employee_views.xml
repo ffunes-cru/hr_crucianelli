@@ -8,6 +8,11 @@
             <field name="employee_type" position="before">
                 <field name="legajo"/>
             </field>
+            <field name="department_id" position="after">
+                <field name="additional_department_ids" widget="many2many_tags"
+                       domain="[('id', '!=', department_id)]" options="{'no_create': True}"/>
+                <field name="integra_direccion"/>
+            </field>
             <field name="identification_id" position="after">
                 <field name="cuil"/>
             </field>

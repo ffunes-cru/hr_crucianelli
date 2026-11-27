@@ -1,10 +1,14 @@
 """@file
-Identificación del empleado en el padrón del grupo: legajo y CUIL.
+Empleado en el padrón del grupo: legajo y CUIL, y sectores.
 
-Los dos campos los carga RR. HH. una sola vez y los leen los demás módulos (la liquidación de
+Legajo y CUIL los carga RR. HH. una sola vez y los leen los demás módulos (la liquidación de
 `payroll_arg` incluida). Cada una de las cinco empresas numera sus legajos por su cuenta, así que el
 legajo se repite entre empresas y es único sólo dentro de cada una. El CUIL tampoco es único global:
 la misma persona puede trabajar en dos empresas del grupo.
+
+El sector principal es el departamento estándar de Odoo (`department_id`, fechado en la versión). La
+app permitía además sectores adicionales (una persona que reparte su trabajo entre dos sectores) y
+marcar a quien integra Dirección.
 """
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
@@ -66,6 +70,21 @@ class HrEmployee(models.Model):
         groups="hr.group_hr_user",
         help="11 dígitos sin guiones. Único dentro de la empresa.",
     )
+    additional_department_ids = fields.Many2many(
+        "hr.department",
+        "hr_employee_additional_department_rel",
+        "employee_id",
+        "department_id",
+        string="Sectores adicionales",
+        check_company=True,
+        help="Otros sectores en los que trabaja, además del principal. Cuentan para el acceso de los "
+        "responsables de sector y para las matrices de esos sectores.",
+    )
+    integra_direccion = fields.Boolean(
+        string="Integra Dirección",
+        tracking=True,
+        help="Forma parte de la Dirección de la empresa.",
+    )
 
     # Un entero vacío se guarda como 0, no como NULL: por eso el legajo se filtra con `<> 0`.
     # Los empleados archivados (egresados) no cuentan, para poder reingresar con el mismo legajo.
@@ -101,6 +120,17 @@ class HrEmployee(models.Model):
         for employee in self:
             if employee.legajo < 0:
                 raise ValidationError(f"El legajo de '{employee.name}' no puede ser negativo.")
+
+    @api.constrains("additional_department_ids", "company_id")
+    def _check_additional_departments_company(self):
+        """Los sectores adicionales son de la empresa del empleado.
+
+        `hr.employee` no tiene `_check_company_auto`, así que `check_company=True` sólo filtra el
+        selector; esta restricción lo hace valer al guardar.
+
+        @throws UserError Un sector adicional es de otra empresa.
+        """
+        self._check_company(["additional_department_ids"])
 
     @api.constrains("cuil")
     def _check_cuil(self):
