@@ -1,9 +1,10 @@
 """@file
-Tests del legajo y el CUIL: unicidad por empresa, empleados sin legajo, reingresos y validación.
+Tests del padrón: legajo y CUIL (unicidad por empresa, empleados sin legajo, reingresos, validación)
+y sectores adicionales.
 """
 from psycopg2.errors import UniqueViolation
 
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import TransactionCase, tagged
 from odoo.tools import mute_logger
 
@@ -79,3 +80,26 @@ class TestHrEmployeeLegajo(TransactionCase):
         self.assertTrue(validate_cuit_cuil("20-12345678-6"))
         self.assertFalse(validate_cuit_cuil("2012345678"))
         self.assertFalse(validate_cuit_cuil("2012345678A"))
+
+
+@tagged("post_install", "-at_install")
+class TestHrEmployeeSectores(TransactionCase):
+    """Sector principal (departamento estándar) y sectores adicionales."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        Department = cls.env["hr.department"]
+        cls.produccion = Department.create({"name": "Producción"})
+        cls.calidad = Department.create({"name": "Calidad"})
+        cls.otra_empresa = cls.env["res.company"].create({"name": "Empresa B"})
+        cls.sector_otra_empresa = Department.create({"name": "Ventas B", "company_id": cls.otra_empresa.id})
+        cls.employee = cls.env["hr.employee"].create({"name": "Uno", "department_id": cls.produccion.id})
+
+    def test_sector_adicional(self):
+        self.employee.additional_department_ids = self.calidad
+        self.assertEqual(self.employee.additional_department_ids, self.calidad)
+
+    def test_sector_adicional_de_otra_empresa(self):
+        with self.assertRaises(UserError), self.cr.savepoint():
+            self.employee.additional_department_ids = self.sector_otra_empresa
