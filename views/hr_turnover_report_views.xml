@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_turnover_report_view_form" model="ir.ui.view">
+        <field name="name">hr.turnover.report.form</field>
+        <field name="model">hr.turnover.report</field>
+        <field name="arch" type="xml">
+            <form string="Indicador de rotación">
+                <sheet>
+                    <group>
+                        <group string="Período y alcance">
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="company_ids" widget="many2many_tags" groups="base.group_multi_company"
+                                   options="{'no_create': True}"/>
+                            <field name="department_id" options="{'no_create': True}"/>
+                        </group>
+                        <group string="Rotación">
+                            <field name="rate"/>
+                            <field name="rate_voluntary"/>
+                            <field name="rate_involuntary"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Dotación">
+                            <field name="headcount_start"/>
+                            <field name="headcount_end"/>
+                            <field name="headcount_average"/>
+                        </group>
+                        <group string="Egresos efectivos del período">
+                            <field name="departures"/>
+                            <field name="departures_voluntary"/>
+                            <field name="departures_involuntary"/>
+                            <field name="departures_neutral"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">
+                        Rotación = egresos efectivos del período / dotación promedio × 100. La dotación
+                        promedio es la del inicio más la del final, dividido dos.
+                    </p>
+                </sheet>
+                <footer>
+                    <button name="action_view_departures" type="object" string="Ver los egresos"
+                            class="btn-primary"/>
+                    <button string="Cerrar" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_turnover_report_action" model="ir.actions.act_window">
+        <field name="name">Indicador de rotación</field>
+        <field name="res_model">hr.turnover.report</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="hr_turnover_report_menu" action="hr_turnover_report_action"
+              parent="hr.hr_menu_hr_reports" sequence="21"/>
+</odoo>

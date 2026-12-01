@@ -36,5 +36,11 @@
             <field name="groups" eval="[(4, ref('hr.group_hr_user'))]"/>
             <field name="domain_force">[(1, '=', 1)]</field>
         </record>
+
+        <record id="hr_employee_departure_company_rule" model="ir.rule">
+            <field name="name">Egresos: multiempresa</field>
+            <field name="model_id" ref="model_hr_employee_departure"/>
+            <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        </record>
     </data>
 </odoo>

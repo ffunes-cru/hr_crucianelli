@@ -5,6 +5,14 @@
         <field name="model">hr.employee</field>
         <field name="inherit_id" ref="hr.view_employee_form"/>
         <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="alert alert-warning mb-0" role="status" groups="hr.group_hr_user"
+                     invisible="not scheduled_departure_date">
+                    Baja programada para el <field name="scheduled_departure_date" readonly="1" class="fw-bold"/>.
+                    <button name="action_open_departures" type="object" class="btn btn-link p-0 align-baseline"
+                            string="Ver el egreso"/>
+                </div>
+            </xpath>
             <field name="employee_type" position="before">
                 <field name="legajo"/>
             </field>
@@ -52,6 +60,10 @@
                 <field name="legajo"/>
                 <field name="cuil" groups="hr.group_hr_user"/>
             </field>
+            <filter name="inactive" position="before">
+                <filter name="scheduled_departure" string="Con baja programada" groups="hr.group_hr_user"
+                        domain="[('scheduled_departure_date', '!=', False)]"/>
+            </filter>
         </field>
     </record>
 </odoo>

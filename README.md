@@ -45,10 +45,35 @@ datos de los sectores que RR. HH. les habilitaba. Acá:
 - De las personas ve lo mismo que cualquier usuario interno: nombre y puesto (`hr.employee.public`).
 - RR. HH. ve todo aunque además tenga el rol.
 
+## Egresos
+
+Odoo archiva al empleado en el momento de registrar la baja. Acá cada baja es un **egreso**
+(`hr.employee.departure`) con estado:
+
+- **Programada:** se carga con fecha futura. La persona sigue activa y su ficha muestra el aviso "Baja
+  programada". Una tarea diaria la hace **efectiva** cuando llega la fecha, con el asistente estándar de Odoo
+  (archiva la ficha, pone motivo, fecha y fin de contrato). Mientras está programada se puede cambiar la fecha
+  (reprogramar), hacerla efectiva hoy o anularla.
+- **Efectiva:** la baja ya se aplicó. Anularla reincorpora a la persona.
+- **Anulada.**
+
+Se carga desde la ficha (*Acción › Archivar*: con fecha futura queda programada) o desde *Empleados › Egresos*.
+Toda baja deja su egreso con el legajo, sector y puesto que la persona tenía.
+
+Cada **motivo de egreso** tiene su **tipo de rotación** (voluntaria, involuntaria o neutral), que se puede
+corregir en un egreso puntual. Los motivos de la app quedaron unificados: Renuncia, Despido, Despido con causa,
+Abandono de trabajo, Fin de contrato, Jubilación, Mutuo acuerdo, Fallecimiento y Otro.
+
+**Indicador de rotación** (*Empleados › Informes › Indicador de rotación*): egresos efectivos del período /
+dotación promedio × 100, total, voluntaria e involuntaria, por empresa y sector. *Análisis de egresos* los
+muestra por mes, motivo, tipo y sector.
+
+Los egresos sólo los ve RR. HH. (`hr.group_hr_user`), de sus empresas.
+
 ## Próximos pasos
 
-Módulos de OCA del padrón (edad, documentos y exámenes médicos del legajo, `auditlog`) y el script de
-migración del padrón desde Firebase.
+Script de migración del padrón desde Firebase. Novedades y vacaciones están en `hr_crucianelli_holidays`; el
+control de fichadas, en `hr_crucianelli_attendance`.
 
 ## Tests
 

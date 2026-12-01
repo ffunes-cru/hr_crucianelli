@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Motivos que trae Odoo: se les pone el tipo de rotación -->
+    <function model="hr.departure.reason" name="write">
+        <value eval="[ref('hr.departure_fired')]"/>
+        <value eval="{'rotation_type': 'involuntary'}"/>
+    </function>
+    <function model="hr.departure.reason" name="write">
+        <value eval="[ref('hr.departure_resigned')]"/>
+        <value eval="{'rotation_type': 'voluntary'}"/>
+    </function>
+    <function model="hr.departure.reason" name="write">
+        <value eval="[ref('hr.departure_retired')]"/>
+        <value eval="{'rotation_type': 'neutral'}"/>
+    </function>
+
+    <!-- Motivos de la app, ya unificados (sin "Renuncia Voluntaria", "Mutuo Acuerdo", etc.) -->
+    <record id="departure_fired_with_cause" model="hr.departure.reason">
+        <field name="sequence">3</field>
+        <field name="name">Despido con causa</field>
+        <field name="rotation_type">involuntary</field>
+        <field name="country_id" eval="False"/>
+    </record>
+    <record id="departure_job_abandonment" model="hr.departure.reason">
+        <field name="sequence">4</field>
+        <field name="name">Abandono de trabajo</field>
+        <field name="rotation_type">voluntary</field>
+        <field name="country_id" eval="False"/>
+    </record>
+    <record id="departure_contract_end" model="hr.departure.reason">
+        <field name="sequence">5</field>
+        <field name="name">Fin de contrato</field>
+        <field name="rotation_type">neutral</field>
+        <field name="country_id" eval="False"/>
+    </record>
+    <record id="departure_mutual_agreement" model="hr.departure.reason">
+        <field name="sequence">6</field>
+        <field name="name">Mutuo acuerdo</field>
+        <field name="rotation_type">neutral</field>
+        <field name="country_id" eval="False"/>
+    </record>
+    <record id="departure_death" model="hr.departure.reason">
+        <field name="sequence">7</field>
+        <field name="name">Fallecimiento</field>
+        <field name="rotation_type">neutral</field>
+        <field name="country_id" eval="False"/>
+    </record>
+    <record id="departure_other" model="hr.departure.reason">
+        <field name="sequence">8</field>
+        <field name="name">Otro</field>
+        <field name="rotation_type">neutral</field>
+        <field name="country_id" eval="False"/>
+    </record>
+</odoo>

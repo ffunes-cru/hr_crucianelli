@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="ir_cron_departure_apply_due" model="ir.cron">
+        <field name="name">Egresos: hacer efectivas las bajas programadas</field>
+        <field name="model_id" ref="model_hr_employee_departure"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_apply_due()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 04:00:00')"/>
+    </record>
+</odoo>
