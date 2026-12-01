@@ -91,6 +91,12 @@ class HrEmployee(models.Model):
         string="Puestos secundarios (historial)",
         groups="hr.group_hr_user",
     )
+    departure_ids = fields.One2many(
+        "hr.employee.departure", "employee_id", string="Egresos", groups="hr.group_hr_user")
+    scheduled_departure_date = fields.Date(
+        string="Baja programada", compute="_compute_scheduled_departure_date", store=True,
+        groups="hr.group_hr_user", help="Fecha en que se hace efectiva la baja ya cargada.",
+    )
     secondary_job_ids = fields.Many2many(
         "hr.job",
         string="Puestos secundarios",
@@ -140,6 +146,21 @@ class HrEmployee(models.Model):
         """Puestos de las asignaciones secundarias vigentes hoy."""
         for employee in self:
             employee.secondary_job_ids = employee.job_assignment_ids.filtered("is_current").job_id
+
+    @api.depends("departure_ids.state", "departure_ids.date")
+    def _compute_scheduled_departure_date(self):
+        """Fecha de la baja programada, si hay una."""
+        for employee in self:
+            scheduled = employee.departure_ids.filtered(lambda d: d.state == "scheduled")
+            employee.scheduled_departure_date = scheduled[:1].date
+
+    def action_open_departures(self):
+        """Abre los egresos de la persona."""
+        self.ensure_one()
+        action = self.env["ir.actions.act_window"]._for_xml_id("hr_crucianelli.hr_employee_departure_action")
+        action["domain"] = [("employee_id", "=", self.id)]
+        action["context"] = {"default_employee_id": self.id}
+        return action
 
     @api.constrains("additional_department_ids", "company_id")
     def _check_additional_departments_company(self):
