@@ -34,6 +34,19 @@ uv run --no-project --with google-cloud-firestore python exportar_firestore.py d
 python3 exportar_firestore.py esquema --desde ~/migracion-rrhh-datos
 ```
 
+## Cuota de lecturas
+
+Cada documento leído cuenta para la cuota diaria de Firestore: 50.000 en el plan gratuito, **compartida con
+la app**. Si se agota, la app deja de leer hasta que se renueva (medianoche de la hora del Pacífico, las 5 de
+la mañana en Argentina). La base tiene unos 23.000 documentos, así que:
+
+- `esquema` directo contra Firestore lee todo: no correrlo más de una vez por día. Con los datos ya bajados,
+  usar `esquema --desde <carpeta>`, que no lee de Firestore.
+- `datos` baja sólo las colecciones que usa el importador (unas 1.500 lecturas). `--colecciones a b` elige
+  otras y `--todas` baja todo.
+- `datos` guarda cada colección al terminarla y no vuelve a leer las que ya están en la carpeta
+  (`--rehacer` las lee de nuevo).
+
 ## Qué muestra el esquema y qué no
 
 - De cada campo: en cuántos documentos está y con qué tipo.

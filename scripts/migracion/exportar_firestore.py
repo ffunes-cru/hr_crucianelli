@@ -212,18 +212,47 @@ def _plain(value):
     return value
 
 
-def read_firestore(project, database):
-    """Todas las colecciones de primer nivel. Las subcolecciones no se leen: la app no las usa."""
+# Lo que carga hoy `importar_odoo.py`. Bajar sólo esto son unas 1.500 lecturas, no las 23.000 de la base.
+IMPORTED_COLLECTIONS = (
+    "employees", "perfiles", "asignaciones_persona_puesto", "novedades", "egresos", "vacaciones_saldos",
+)
+
+
+def read_firestore(project, database, only=None, skip=(), on_collection=None):
+    """Colecciones de primer nivel. Las subcolecciones no se leen: la app no las usa.
+
+    Cada documento leído cuenta para la cuota diaria de Firestore (50.000 en el plan gratuito, compartida
+    con la app). Si la cuota se agota, lo ya bajado queda guardado por `on_collection`.
+
+    @param only Nombres de colección a leer (por defecto, todas).
+    @param skip Colecciones que no se vuelven a leer.
+    @param on_collection Se llama con (nombre, documentos) al terminar cada colección.
+    """
     try:
         from google.cloud import firestore  # noqa: PLC0415
     except ImportError:
         sys.exit("Falta la librería: correr con  uv run --no-project --with google-cloud-firestore python …")
     client = firestore.Client(project=project, database=database)
     collections = {}
+    found = False
     for collection in client.collections():
-        collections[collection.id] = [{"_id": doc.id, **_plain(doc.to_dict() or {})} for doc in collection.stream()]
-        print(f"  {collection.id}: {len(collections[collection.id])}", file=sys.stderr)
-    if not collections:
+        found = True
+        if (only and collection.id not in only) or collection.id in skip:
+            continue
+        try:
+            docs = [{"_id": doc.id, **_plain(doc.to_dict() or {})} for doc in collection.stream()]
+        except Exception as error:  # noqa: BLE001 - se corta con un mensaje claro en vez de la traza
+            if "Quota exceeded" not in str(error) and "ResourceExhausted" not in type(error).__name__:
+                raise
+            sys.exit(
+                f"Se agotó la cuota diaria de lecturas de Firestore en '{collection.id}'. La app tampoco puede "
+                "leer hasta que se renueve (medianoche de la hora del Pacífico). Volver a correr después: "
+                "lo que ya se bajó no se vuelve a leer.")
+        collections[collection.id] = docs
+        if on_collection:
+            on_collection(collection.id, docs)
+        print(f"  {collection.id}: {len(docs)}", file=sys.stderr)
+    if not found:
         sys.exit("La base no tiene colecciones: revisar --proyecto y --base (no es la '(default)').")
     return collections
 
@@ -267,10 +296,16 @@ def command_schema(args):
 
 def command_data(args):
     folder = _private_folder(args.salida)
-    collections = read_firestore(args.proyecto, args.base)
-    for name, docs in collections.items():
+    only = None if args.todas else set(args.colecciones or IMPORTED_COLLECTIONS)
+    done = set() if args.rehacer else {path.stem for path in folder.glob("*.json")}
+    if done:
+        print(f"Ya estaban y no se vuelven a leer: {', '.join(sorted(done))}", file=sys.stderr)
+
+    def save(name, docs):
         _write_private(folder / f"{name}.json", json.dumps(docs, ensure_ascii=False, indent=1))
-    print(f"{len(collections)} colecciones en {folder}. Tienen datos personales: no compartir ni subir.",
+
+    collections = read_firestore(args.proyecto, args.base, only=only, skip=done, on_collection=save)
+    print(f"{len(collections)} colecciones nuevas en {folder}. Tienen datos personales: no compartir ni subir.",
           file=sys.stderr)
 
 
@@ -291,6 +326,9 @@ def main(argv=None):
     data = commands.add_parser("datos", help="baja las colecciones completas a JSON (datos personales)")
     connection(data, required=True)
     data.add_argument("--salida", required=True, help="carpeta de destino, fuera de cualquier repositorio")
+    data.add_argument("--colecciones", nargs="+", help="cuáles bajar (por defecto, las que usa el importador)")
+    data.add_argument("--todas", action="store_true", help="bajar todas las colecciones (unas 23.000 lecturas)")
+    data.add_argument("--rehacer", action="store_true", help="volver a leer las que ya están en la carpeta")
     data.set_defaults(run=command_data)
 
     args = parser.parse_args(argv)
