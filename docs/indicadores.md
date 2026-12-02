@@ -2,7 +2,7 @@
 
 ## Ausentismo
 
-**Vacaciones › Reportes › Indicador de ausentismo.**
+**Novedades › Reportes › Indicador de ausentismo.**
 
 > Ausentismo = horas perdidas / horas laborables teóricas × 100
 

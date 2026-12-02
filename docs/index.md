@@ -3,8 +3,7 @@
 Guía de uso para RR. HH. Explica cómo hacer cada tarea en Odoo, en el orden en que aparecen en el día a día.
 
 !!! note "Los nombres de los menús"
-    Los menús están escritos como se ven en pantalla. La aplicación de novedades se llama **Vacaciones** en
-    Odoo, aunque ahí se cargan todas las novedades y no solo las vacaciones.
+    Los menús están escritos como se ven en pantalla, en castellano.
 
 ## Qué hay en cada aplicación
 
@@ -12,7 +11,7 @@ Guía de uso para RR. HH. Explica cómo hacer cada tarea en Odoo, en el orden en
 |---|---|---|
 | **Empleados** | Ficha de cada persona, sectores, puestos y egresos | [Padrón](padron.md), [Egresos](egresos.md) |
 | **Asistencias** | Fichadas del reloj y control de irregularidades | [Control de fichadas](fichadas.md) |
-| **Vacaciones** | Novedades (enfermedad, licencias, faltas) y vacaciones | [Novedades](novedades.md), [Vacaciones](vacaciones.md) |
+| **Novedades** | Novedades (enfermedad, licencias, faltas) y vacaciones, cada una en su menú | [Novedades](novedades.md), [Vacaciones](vacaciones.md) |
 
 ## Cómo se conectan
 
@@ -28,7 +27,7 @@ Guía de uso para RR. HH. Explica cómo hacer cada tarea en Odoo, en el orden en
 |---|---|
 | Administrador | Todo, en todas las empresas, incluida la configuración |
 | Gestión RR. HH. | Fichas completas con legajo y CUIL, egresos, novedades y regularización de fichadas |
-| Gestión de novedades | Cargar y aprobar novedades de su empresa |
+| Gestión de novedades | Cargar novedades y vacaciones de su empresa |
 | Responsable de sector | Ver a la gente de sus sectores y su control de fichadas, sin datos privados. Editar los puestos secundarios de sus sectores |
 
 Cada usuario ve solo las empresas a las que tiene acceso. Arriba a la derecha se elige con qué empresas se

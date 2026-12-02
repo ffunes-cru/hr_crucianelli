@@ -4,13 +4,13 @@ Lo que RR. HH. puede ajustar sin pedir un desarrollo.
 
 ## Tipos de novedad
 
-**Vacaciones › Configuración › Tipos de permisos.** Se pueden crear tipos nuevos (por ejemplo, uno por cada
+**Novedades › Configuración › Tipos de permisos.** Se pueden crear tipos nuevos (por ejemplo, uno por cada
 licencia especial) y cambiar los que vienen.
 
 | Campo | Para qué sirve |
 |---|---|
 | Código | Identifica la novedad para la liquidación. No cambiarlo una vez en uso |
-| Validación de tiempo personal | Si la novedad queda aprobada al guardar o necesita que alguien la apruebe |
+| Validación de tiempo personal | Si queda aprobada al guardar o necesita que alguien la apruebe. Las novedades vienen sin validación; las vacaciones, con aprobación de RR. HH. |
 | Tipo de duración | Días, horas o días corridos |
 | Justificante | Si pide certificado |
 | Plazo del certificado (h) | Horas para presentarlo. Pasado el plazo aparece el aviso |
@@ -20,7 +20,7 @@ licencia especial) y cambiar los que vienen.
 
 ## Feriados
 
-**Vacaciones › Configuración › Días festivos.** Un día cargado ahí no genera ausencias ni cuenta como hora
+**Novedades › Configuración › Días festivos.** Un día cargado ahí no genera ausencias ni cuenta como hora
 laborable. Hay que cargarlos cada año.
 
 ## Motivos de justificación de fichadas

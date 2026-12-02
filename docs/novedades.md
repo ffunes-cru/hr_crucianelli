@@ -1,7 +1,7 @@
 # Novedades
 
-Las novedades se cargan en la aplicación **Vacaciones**. Cada novedad es un registro con persona, tipo,
-fechas y descripción.
+Las novedades se cargan en la aplicación **Novedades**, menú **Novedades**. Cada novedad es un registro con
+persona, tipo, fechas y descripción. Las vacaciones tienen su propio menú: ver [Vacaciones](vacaciones.md).
 
 Llegadas tarde, salidas anticipadas y fichadas faltantes no son novedades: salen del reloj y se resuelven en
 el [Control de fichadas](fichadas.md).
@@ -10,7 +10,6 @@ el [Control de fichadas](fichadas.md).
 
 | Código | Novedad | Se carga en | Pide certificado | Cuenta para el ausentismo |
 |---|---|---|---|---|
-| VAC | Vacaciones LCT | Días corridos | No | No |
 | ENF | Ausencia por enfermedad | Días | Sí | Sí |
 | ART | Accidente laboral (ART) | Días | Sí | Sí |
 | PERM_MED | Permiso médico | Horas | Sí | Sí |
@@ -19,19 +18,19 @@ el [Control de fichadas](fichadas.md).
 | FALTA | Falta injustificada | Días | No | Sí |
 | CAPAC | Capacitación | Horas | No | No |
 
-RR. HH. puede crear tipos nuevos y cambiar estos. Ver [Configuración](configuracion.md#tipos-de-novedad).
+Las vacaciones son otro tipo más (*Vacaciones LCT*), pero se manejan desde su menú. RR. HH. puede crear tipos nuevos y cambiar estos. Ver [Configuración](configuracion.md#tipos-de-novedad).
 
 ## Cargar una novedad
 
-1. Entrá a **Vacaciones › Gestión › Vacaciones** y apretá **Nuevo**.
+1. Entrá a **Novedades › Novedades** y apretá **Nuevo**.
 2. Elegí el **Empleado** y el **Tipo de permiso**.
 3. Cargá las fechas (o las horas, si el tipo es por horas).
 4. Escribí la **Descripción**.
 5. Si el tipo pide certificado, adjuntalo en **Adjuntar archivo**.
 6. Guardá.
 
-Si el tipo necesita aprobación, la novedad queda pendiente hasta que alguien con permiso la apruebe. Si el
-tipo está configurado sin validación, queda aprobada al guardar.
+La novedad queda **aprobada al guardar**: no hace falta que nadie la valide. Queda registrado quién la cargó
+y cuándo.
 
 Una novedad se puede cargar **antes** de la ausencia (aviso previo) o **después**. En los dos casos el control
 de fichadas la toma. También se crea sola cuando se regulariza una ausencia desde fichadas.
