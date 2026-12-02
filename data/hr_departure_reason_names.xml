@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sin noupdate: se vuelve a aplicar en cada actualización (ver `_rename_core_reasons`). -->
+<odoo>
+    <function model="hr.departure.reason" name="_rename_core_reasons"/>
+</odoo>
