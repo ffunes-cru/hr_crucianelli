@@ -15,7 +15,9 @@ Módulo base de RR. HH. para Odoo 19 Community. Reemplaza de a poco la app de Ge
 Los dos campos los carga RR. HH. y los lee la liquidación (`payroll_arg`), que depende de este módulo.
 
 - **Sectores:** el principal es el departamento estándar (fechado en la versión del empleado). Se
-  agregan los **sectores adicionales** (de la misma empresa) y la marca **Integra Dirección**.
+  agregan los **sectores adicionales** y la marca **Integra Dirección**. Un sector nuevo nace **sin
+  empresa**: es del grupo y junta gente de varias empresas. Con una empresa, solo acepta gente de esa. Los
+  puestos, igual.
 - **Puestos secundarios** (`hr.employee.job.assignment`): el principal es el puesto estándar; los
   secundarios tienen puesto, sector, desde y hasta. No se superponen para el mismo puesto. Menú
   *Empleados > Puestos secundarios* y pestaña en la ficha.

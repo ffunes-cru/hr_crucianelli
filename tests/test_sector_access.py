@@ -47,6 +47,22 @@ class TestSectorAccess(TransactionCase):
         with self.assertRaises(AccessError):
             self.asignacion_calidad.with_user(self.responsable).read(["job_id"])
 
+    def test_sector_con_gente_de_dos_empresas(self):
+        """El sector es del grupo: el responsable ve a su gente de las empresas que tiene permitidas."""
+        otra = self.env["res.company"].create({"name": "Empresa B"})
+        self.assertFalse(self.soldador.company_id, "un puesto nuevo también es del grupo")
+        de_otra = self.env["hr.employee"].create({"name": "Dos", "company_id": otra.id})
+        asignacion = self.env["hr.employee.job.assignment"].create({
+            "employee_id": de_otra.id, "job_id": self.soldador.id, "date_start": date(2026, 1, 1)})
+        Assignment = self.env["hr.employee.job.assignment"].with_user(self.responsable)
+        dominio = [("department_id", "=", self.soldadura.id)]
+        self.assertEqual(Assignment.search(dominio), self.asignacion_produccion)
+        self.responsable.company_ids |= otra
+        todas = self.responsable.company_ids.ids
+        self.assertEqual(
+            Assignment.with_context(allowed_company_ids=todas).search(dominio),
+            self.asignacion_produccion | asignacion)
+
     def test_sin_sectores_no_ve_nada(self):
         self.assertFalse(self._visibles(self.sin_sectores))
 

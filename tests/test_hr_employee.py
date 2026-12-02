@@ -103,3 +103,12 @@ class TestHrEmployeeSectores(TransactionCase):
     def test_sector_adicional_de_otra_empresa(self):
         with self.assertRaises(UserError), self.cr.savepoint():
             self.employee.additional_department_ids = self.sector_otra_empresa
+
+    def test_sector_nuevo_es_del_grupo(self):
+        """Un sector nace sin empresa y acepta gente de cualquier empresa, como principal o adicional."""
+        self.assertFalse(self.produccion.company_id)
+        de_otra = self.env["hr.employee"].create({
+            "name": "Dos", "company_id": self.otra_empresa.id, "department_id": self.produccion.id})
+        de_otra.additional_department_ids = self.calidad
+        self.assertEqual(de_otra.department_id, self.produccion)
+        self.assertEqual((self.employee | de_otra).mapped("company_id"), self.env.company | self.otra_empresa)

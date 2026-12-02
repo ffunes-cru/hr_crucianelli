@@ -18,7 +18,9 @@ página explica lo que se agregó.
 ## Sectores
 
 - El **sector principal** es el campo *Departamento* de la ficha.
-- **Sectores adicionales** suma otros sectores de la misma empresa en los que la persona también trabaja.
+- **Sectores adicionales** suma otros sectores en los que la persona también trabaja.
+- Un sector es **del grupo**: no tiene empresa y puede tener gente de varias. Si un sector es propio de una sola
+  empresa, se le carga la empresa y solo acepta gente de esa. Con los puestos pasa lo mismo.
 - **Integra Dirección** marca a quienes forman parte de la dirección.
 
 Los sectores se administran en **Empleados › Departamentos**. Un sector puede tener sectores hijos.
@@ -39,6 +41,8 @@ Un Responsable de sector ve solo lo de sus sectores. RR. HH. se los asigna en su
 - Un sector incluye a sus sectores hijos.
 - Quitarle un sector le corta el acceso en el momento.
 - De las personas ve nombre y puesto, sin datos privados ni CUIL.
+- Si en sus sectores hay gente de varias empresas, su usuario necesita esas empresas en **Empresas permitidas**
+  y tenerlas tildadas en el selector de empresas: Odoo solo muestra la gente de las empresas activas.
 
 ## Personas que no fichan
 
