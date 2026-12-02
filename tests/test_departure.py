@@ -54,6 +54,17 @@ class TestDeparture(TransactionCase):
         self.assertEqual(self.retired.rotation_type, "neutral")
         self.assertEqual(self.env.ref("hr_crucianelli.departure_job_abandonment").rotation_type, "voluntary")
 
+    def test_motivos_de_odoo_en_castellano(self):
+        self.env["res.lang"]._activate_lang("es_AR")
+        retired = self.retired.with_context(lang="es_AR")
+        retired.name = "Retirado"
+        self.env["hr.departure.reason"]._rename_core_reasons()
+        self.assertEqual(retired.name, "Jubilación")
+        # Un nombre que puso RR. HH. no se pisa.
+        retired.name = "Jubilación ordinaria"
+        self.env["hr.departure.reason"]._rename_core_reasons()
+        self.assertEqual(retired.name, "Jubilación ordinaria")
+
     def test_baja_programada_no_archiva(self):
         future = self.today + timedelta(days=10)
         departure = self._departure(self.employee, future)

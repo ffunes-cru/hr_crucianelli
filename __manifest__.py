@@ -13,6 +13,7 @@
         "security/hr_crucianelli_security.xml",
         "security/ir.model.access.csv",
         "data/hr_departure_reason_data.xml",
+        "data/hr_departure_reason_names.xml",
         "data/ir_cron_data.xml",
         "views/hr_employee_views.xml",
         "views/hr_employee_departure_views.xml",
