@@ -1,0 +1,96 @@
+# Migración desde la app de Gestión de Personas (Firestore)
+
+`exportar_firestore.py` tiene dos órdenes:
+
+| Orden | Qué saca | Se puede compartir |
+|---|---|---|
+| `esquema` | Resumen: colecciones, campos, tipos, formatos, valores de catálogo y controles en cantidades | Sí |
+| `datos` | Cada colección completa en un JSON | **No**: tiene datos personales |
+
+## Acceso
+
+Hace falta una credencial de sólo lectura del proyecto de Firebase, con el rol *Cloud Datastore Viewer*.
+Cualquiera de las dos formas sirve:
+
+- `gcloud auth application-default login`, con una cuenta que tenga acceso al proyecto.
+- Una clave de cuenta de servicio, con la variable `GOOGLE_APPLICATION_CREDENTIALS` apuntando al archivo.
+  La clave no va al repositorio y se borra al terminar la migración.
+
+El proyecto y la base están en `firebase-applet-config.json` de la app (`projectId` y
+`firestoreDatabaseId`). La base de la app no es la `(default)`.
+
+## Uso
+
+```sh
+# 1. Esquema, directo desde Firestore. No guarda datos en disco.
+uv run --no-project --with google-cloud-firestore python exportar_firestore.py esquema \
+    --proyecto <projectId> --base <firestoreDatabaseId> --salida ~/migracion-rrhh-esquema.txt
+
+# 2. Datos, a una carpeta fuera de cualquier repositorio (queda con permisos sólo para el usuario).
+uv run --no-project --with google-cloud-firestore python exportar_firestore.py datos \
+    --proyecto <projectId> --base <firestoreDatabaseId> --salida ~/migracion-rrhh-datos
+
+# El esquema también sale de una carpeta ya exportada, sin conectarse:
+python3 exportar_firestore.py esquema --desde ~/migracion-rrhh-datos
+```
+
+## Qué muestra el esquema y qué no
+
+- De cada campo: en cuántos documentos está y con qué tipo.
+- **Valores**, sólo de los campos de catálogo (`tipo`, `empresa`, `sector`, `unidad`, `estado`,
+  `estadoAprobacion`, `macroArea`, `activo`, `rol`). Si un campo tiene más de 60 valores distintos, alguno
+  largo o con `@`, se informa sólo la cantidad.
+- **Formato**, no valor, de legajo, CUIL, DNI y fechas (`20-…` se ve como `99-99999999-9`).
+- Cantidad por **año** de las fechas de ingreso, egreso y novedades. La de nacimiento no.
+- Nunca: nombres, observaciones, identificadores de documento, ni nombres de campo que sean un mail o un
+  número.
+
+Conviene leer el resumen antes de compartirlo: si un campo de catálogo se usó como texto libre, puede traer
+algo que no corresponde.
+
+Los adjuntos de Storage (certificados) no se exportan.
+
+## Importar en Odoo
+
+`importar_odoo.py` corre dentro de `odoo shell` y lee la carpeta de `datos` y un archivo de equivalencias
+(`equivalencias.ejemplo.json` muestra el formato; el real queda fuera del repositorio, junto a los datos).
+
+```sh
+MIGRACION_DATOS=~/migracion-rrhh-datos MIGRACION_EQUIVALENCIAS=~/migracion-rrhh-equivalencias.json \
+    odoo shell -d <base> --no-http --log-level=warn < importar_odoo.py
+```
+
+- **Simulación por defecto**: hace todo, muestra el informe y deshace. Con `MIGRACION_APLICAR=1` guarda.
+  `MIGRACION_INFORME=<archivo>` deja el informe en un archivo.
+- **Se puede repetir**: cada registro queda atado al identificador del documento de la app. Al volver a
+  correr, el padrón se actualiza y las novedades, asignaciones y egresos que ya están no se duplican.
+- **El informe** nombra cada caso por empresa, legajo y documento (`employees/<id>`), nunca por nombre.
+
+Orden: sectores y puestos (se crean a medida que aparecen), empleados, puestos secundarios, asignaciones y
+saldos de vacaciones, novedades, egresos.
+
+### Equivalencias
+
+| Clave | Para qué |
+|---|---|
+| `empresas` | Nombre en la app → nombre de la empresa en Odoo. La empresa tiene que existir |
+| `prefijos_legajo` | Letra que la app le pone al legajo de cada empresa; en Odoo queda el número |
+| `sectores` | Une nombres distintos del mismo sector. El que no está se crea con su nombre |
+| `tipos_novedad` | Tipo de la app → código de Odoo. `null`: no se migra (las que salen del reloj) |
+| `motivos_egreso` | Motivo de la app → motivo de Odoo. El que no existe se crea |
+| `vacaciones_años` | Años de los que se generan las asignaciones LCT antes de cargar las vacaciones |
+| `egresos_sin_empleado` | `omitir` (por defecto) o `crear` una ficha archivada para el egresado |
+| `fechas_con_barras` | `preguntar` (por defecto) o `dia_mes` para aceptar todas como día/mes |
+| `correcciones` | Por documento: campos que reemplazan a los de la app, u `"omitir"` |
+
+### Qué no se carga y se informa
+
+- Empleado con fecha de ingreso ambigua (con barras, día y mes hasta 12), con un prefijo de legajo que no es
+  el de su empresa o de una empresa que no está en Odoo. Sus novedades tampoco se cargan.
+- CUIL inválido o fecha de nacimiento ambigua: la ficha se carga sin ese dato.
+- Novedad con fin anterior al inicio, superpuesta con otra de la misma persona, o en horas sobre un tipo que
+  se carga por día.
+- Egreso de alguien que no está en el padrón de la app, salvo con `egresos_sin_empleado: crear`.
+
+Las novedades en horas no tienen horario en la app: se cargan desde las 8:00 y lo aclara la descripción.
+Usuarios, capacitaciones, polivalencia, evaluaciones, organigramas y adjuntos no se migran todavía.

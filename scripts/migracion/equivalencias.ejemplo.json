@@ -1,0 +1,18 @@
+{
+  "empresas": {"Nombre en la app S.A.": "Nombre de la empresa en Odoo"},
+  "prefijos_legajo": {"Nombre en la app S.A.": "F"},
+  "sectores": {"Ingeniería & Desarrollo": "Ingeniería y Desarrollo"},
+  "tipos_novedad": {
+    "Ausencia por Enfermedad": "ENF",
+    "Vacaciones": "VAC",
+    "Tardanza": null
+  },
+  "motivos_egreso": {"Renuncia Voluntaria": "Renuncia"},
+  "vacaciones_años": [2025, 2026],
+  "egresos_sin_empleado": "omitir",
+  "fechas_con_barras": "preguntar",
+  "correcciones": {
+    "employees/<id del documento>": {"fechaIngreso": "2021-04-03"},
+    "employees/<otro id>": "omitir"
+  }
+}
