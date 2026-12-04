@@ -4,8 +4,8 @@ y sectores adicionales.
 """
 from psycopg2.errors import UniqueViolation
 
-from odoo.exceptions import UserError, ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.tests import TransactionCase, new_test_user, tagged
 from odoo.tools import mute_logger
 
 from ..models.hr_employee import validate_cuit_cuil
@@ -28,6 +28,15 @@ class TestHrEmployeeLegajo(TransactionCase):
 
     def _employee(self, name, company=None, **vals):
         return self.Employee.create({"name": name, "company_id": (company or self.company_a).id, **vals})
+
+    def test_usuario_que_no_es_de_rrhh_lee_la_ficha_publica(self):
+        """El legajo está en el perfil público: sin eso, recorrer empleados fallaba para quien no es de RR. HH."""
+        empleados = self._employee("Uno", legajo=11) | self._employee("Dos", legajo=12)
+        interno = new_test_user(self.env, login="interno_sin_rrhh", groups="base.group_user")
+        vistos = self.Employee.with_user(interno).browse(empleados.ids)
+        self.assertEqual([(e.name, e.legajo) for e in vistos.filtered("active")], [("Uno", 11), ("Dos", 12)])
+        with self.assertRaises(AccessError):
+            vistos.read(["cuil"])
 
     def test_legajo_repetido_misma_empresa(self):
         self._employee("Uno", legajo=100)
