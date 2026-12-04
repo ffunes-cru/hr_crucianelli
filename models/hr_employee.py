@@ -77,8 +77,8 @@ class HrEmployee(models.Model):
         "department_id",
         string="Sectores adicionales",
         check_company=True,
-        help="Otros sectores en los que trabaja, además del principal. Cuentan para el acceso de los "
-        "responsables de sector y para las matrices de esos sectores.",
+        help="Otros sectores en los que trabaja, además del principal: del grupo o de su empresa. Cuentan para "
+        "el acceso de los responsables de sector y para las matrices de esos sectores.",
     )
     integra_direccion = fields.Boolean(
         string="Integra Dirección",
@@ -164,12 +164,12 @@ class HrEmployee(models.Model):
 
     @api.constrains("additional_department_ids", "company_id")
     def _check_additional_departments_company(self):
-        """Los sectores adicionales son de la empresa del empleado.
+        """Los sectores adicionales son del grupo (sin empresa) o de la empresa del empleado.
 
         `hr.employee` no tiene `_check_company_auto`, así que `check_company=True` sólo filtra el
         selector; esta restricción lo hace valer al guardar.
 
-        @throws UserError Un sector adicional es de otra empresa.
+        @throws UserError Un sector adicional es propio de otra empresa.
         """
         self._check_company(["additional_department_ids"])
 

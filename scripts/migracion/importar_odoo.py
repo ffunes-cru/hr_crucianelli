@@ -153,32 +153,33 @@ class Importer:
             raise Skip(f"el prefijo del legajo no es el de la empresa ('{prefix}')")
         return int(match.group(2))
 
-    def department(self, company, name):
+    def department(self, name):
+        """Sector del grupo (sin empresa): en la app los sectores no son de una empresa, la persona sí."""
         name = str(name or "").strip()
         if not name:
             return self.env["hr.department"]
         name = self.config.get("sectores", {}).get(name, name)
-        key = (company.id, name)
-        if key not in self._departments:
-            Department = self.env["hr.department"].with_company(company)
-            department = Department.search([("name", "=", name), ("company_id", "=", company.id)], limit=1)
+        if name not in self._departments:
+            Department = self.env["hr.department"]
+            department = Department.search([("name", "=", name), ("company_id", "=", False)], limit=1)
             if not department:
-                department = Department.create({"name": name, "company_id": company.id})
+                department = Department.create({"name": name, "company_id": False})
                 self.counts["sectores"]["creados"] += 1
-            self._departments[key] = department
-        return self._departments[key]
+            self._departments[name] = department
+        return self._departments[name]
 
-    def job(self, company, profile_id):
+    def job(self, profile_id):
+        """Puesto del grupo (sin empresa), como su sector: un perfil de la app es un solo puesto."""
         profile = self.profiles.get(str(profile_id or "").strip())
         if not profile:
             return self.env["hr.job"]
-        key = f"{profile['_id']}_c{company.id}"
+        key = str(profile["_id"])
         job = self.find("perfiles", key)
         if not job:
-            job = self.env["hr.job"].with_company(company).create({
+            job = self.env["hr.job"].create({
                 "name": str(profile.get("nombre") or profile.get("codigo") or "Sin nombre").strip(),
-                "company_id": company.id,
-                "department_id": self.department(company, profile.get("sector")).id,
+                "company_id": False,
+                "department_id": self.department(profile.get("sector")).id,
             })
             self.remember("perfiles", key, job)
             self.counts["puestos"]["creados"] += 1
@@ -228,7 +229,7 @@ class Importer:
             "company_id": company.id,
             "legajo": self.legajo(doc),
             "contract_date_start": self.date(doc.get("fechaIngreso"), "fecha de ingreso", required=True),
-            "department_id": self.department(company, doc.get("sector")).id,
+            "department_id": self.department(doc.get("sector")).id,
             "integra_direccion": bool(doc.get("integraDireccion")),
         }
         if not vals["name"]:
@@ -244,10 +245,10 @@ class Importer:
             vals["work_email"] = str(doc["email"]).strip()
         if doc.get("dni"):
             vals["identification_id"] = re.sub(r"\D", "", str(doc["dni"]))
-        job = self.job(company, doc.get("puestoId"))
+        job = self.job(doc.get("puestoId"))
         if job:
             vals["job_id"] = job.id
-        extra = [self.department(company, name).id for name in doc.get("sectoresAdicionales") or []
+        extra = [self.department(name).id for name in doc.get("sectoresAdicionales") or []
                  if isinstance(name, str) and name.strip() and name.strip() != str(doc.get("sector") or "").strip()]
         vals["additional_department_ids"] = [(6, 0, sorted(set(extra) - {vals["department_id"]}))]
 
@@ -285,7 +286,7 @@ class Importer:
         employee = self._employee_of(doc)
         if not employee:
             raise Skip("su empleado no se cargó")
-        job = self.job(employee.company_id, doc.get("puestoId"))
+        job = self.job(doc.get("puestoId"))
         if not job:
             raise Skip("el puesto no está entre los perfiles")
         start = self.date(doc.get("fechaDesde"), "fecha desde", required=True)
@@ -422,7 +423,7 @@ class Importer:
             company = self.company(doc)
             employee = self.env["hr.employee"].with_company(company).create({
                 "name": str(doc.get("colaborador") or "").strip() or "Sin nombre", "company_id": company.id,
-                "legajo": self.legajo(doc), "department_id": self.department(company, doc.get("sector")).id,
+                "legajo": self.legajo(doc), "department_id": self.department(doc.get("sector")).id,
             })
             self.remember("egresos_persona", doc["_id"], employee)
             self.counts["egresos"]["fichas creadas para egresados"] += 1
