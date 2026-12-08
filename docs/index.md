@@ -2,8 +2,9 @@
 
 Guía de uso para RR. HH. Explica cómo hacer cada tarea en Odoo, en el orden en que aparecen en el día a día.
 
-!!! note "Los nombres de los menús"
-    Los menús están escritos como se ven en pantalla, en castellano.
+:::{note}
+Los menús están escritos como se ven en pantalla, en castellano.
+:::
 
 ## Qué hay en cada aplicación
 
@@ -38,3 +39,29 @@ trabaja en ese momento.
 - En la barra de búsqueda se puede escribir el **número de legajo**.
 - **Filtros** acota la lista; **Agrupar por** la ordena por sector, estado, tipo o fecha.
 - Una búsqueda que se usa seguido se guarda con **Favoritos › Guardar búsqueda actual**.
+
+```{toctree}
+:hidden:
+:caption: Guía de RR. HH.
+
+padron
+fichadas
+novedades
+vacaciones
+egresos
+indicadores
+```
+
+```{toctree}
+:hidden:
+:caption: Administración
+
+configuracion
+```
+
+```{toctree}
+:hidden:
+:caption: Desarrollo
+
+codigo/index
+```

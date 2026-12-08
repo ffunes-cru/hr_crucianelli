@@ -33,8 +33,10 @@ Para asignarlas a mano (por ejemplo, a alguien que ingresó después): **Novedad
 vacaciones LCT**, elegir el año y apretar **Asignar**. No duplica: quien ya tiene la asignación de ese año se
 saltea.
 
-!!! warning "Si se corrige la antigüedad después"
-    Las vacaciones ya asignadas no se recalculan solas. Hay que corregir la asignación a mano.
+:::{warning}
+Si se corrige la antigüedad después, las vacaciones ya asignadas no se recalculan solas. Hay que corregir la
+asignación a mano.
+:::
 
 ## Saldos
 

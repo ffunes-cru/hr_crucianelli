@@ -47,9 +47,10 @@ El día muestra la novedad en el campo **Novedad**.
 | La novedad se carga después (llega el certificado) | Al aprobarla, la ausencia se cierra sola |
 | Alguien rechaza o borra la novedad | El día vuelve a *Por regularizar* |
 
-!!! tip "Si llega el certificado después de marcarla no justificada"
-    Abrí el día y apretá **Deshacer**: se anula la falta injustificada. Después elegí la calificación
-    correcta y apretá **Justificada**.
+:::{tip}
+Si llega el certificado después de marcarla no justificada: abrí el día y apretá **Deshacer**, que anula la
+falta injustificada. Después elegí la calificación correcta y apretá **Justificada**.
+:::
 
 ## Regularizar una llegada tarde o una salida
 

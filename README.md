@@ -84,6 +84,16 @@ control de fichadas, en `hr_crucianelli_attendance`.
     -i hr_crucianelli --test-tags=/hr_crucianelli --stop-after-init
 ```
 
+## Documentación
+
+La guía de uso para RR. HH. y la referencia del código están en <https://ffunes-cru.github.io/hr_crucianelli/>.
+Los documentos son los Markdown de `docs/`; el sitio se arma con [Sphinx](https://www.sphinx-doc.org/) y se
+publica con cada push a `main`. Para armarlo en local (necesita Graphviz):
+
+```sh
+uv run --no-project --with-requirements docs/requirements.txt sphinx-build -W --keep-going docs docs/_build/html
+```
+
 ## Licencia
 
 AGPL-3.0. Ver `LICENSE`.
