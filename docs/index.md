@@ -8,11 +8,11 @@ Los menús están escritos como se ven en pantalla, en castellano.
 
 ## Qué hay en cada aplicación
 
-| Aplicación | Para qué se usa | Página |
+| Aplicación | Para qué se usa | Por dónde empezar |
 |---|---|---|
-| **Empleados** | Ficha de cada persona, sectores, puestos y egresos | [Padrón](padron.md), [Egresos](egresos.md) |
-| **Asistencias** | Fichadas del reloj y control de irregularidades | [Control de fichadas](fichadas.md) |
-| **Novedades** | Novedades (enfermedad, licencias, faltas) y vacaciones, cada una en su menú | [Novedades](novedades.md), [Vacaciones](vacaciones.md) |
+| **Empleados** | Ficha de cada persona, sectores, puestos y egresos | [Legajo y CUIL](uso/empleados/legajo-cuil.md), [Registrar una baja](uso/empleados/egresos-cargar.md) |
+| **Asistencias** | Fichadas del reloj y control de irregularidades | [Control de fichadas](uso/asistencias/control.md) |
+| **Novedades** | Novedades (enfermedad, licencias, faltas) y vacaciones, cada una en su menú | [Cargar una novedad](uso/novedades/cargar.md), [Cargar vacaciones](uso/novedades/vacaciones-cargar.md) |
 
 ## Cómo se conectan
 
@@ -38,25 +38,56 @@ trabaja en ese momento.
 
 - En la barra de búsqueda se puede escribir el **número de legajo**.
 - **Filtros** acota la lista; **Agrupar por** la ordena por sector, estado, tipo o fecha.
-- Una búsqueda que se usa seguido se guarda con **Favoritos › Guardar búsqueda actual**.
+- Una búsqueda que se usa seguido se guarda con **Favoritos ‣ Guardar búsqueda actual**.
 
 ```{toctree}
 :hidden:
-:caption: Guía de RR. HH.
+:caption: 'Uso: Empleados'
 
-padron
-fichadas
-novedades
-vacaciones
-egresos
-indicadores
+uso/empleados/legajo-cuil
+uso/empleados/sectores
+uso/empleados/puestos-secundarios
+uso/empleados/egresos-cargar
+uso/empleados/egresos-modificar
+```
+
+```{toctree}
+:hidden:
+:caption: 'Uso: Asistencias'
+
+uso/asistencias/control
+uso/asistencias/ausencias
+uso/asistencias/tardanzas
+uso/asistencias/fichadas
+```
+
+```{toctree}
+:hidden:
+:caption: 'Uso: Novedades'
+
+uso/novedades/cargar
+uso/novedades/certificados
+uso/novedades/vacaciones-asignar
+uso/novedades/vacaciones-cargar
+uso/novedades/vacaciones-saldos
+```
+
+```{toctree}
+:hidden:
+:caption: 'Uso: Indicadores'
+
+uso/indicadores/ausentismo
+uso/indicadores/rotacion
 ```
 
 ```{toctree}
 :hidden:
 :caption: Administración
 
-configuracion
+administracion/responsables-sector
+administracion/novedades
+administracion/fichadas
+administracion/motivos-salida
 ```
 
 ```{toctree}
