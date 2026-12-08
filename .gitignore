@@ -7,5 +7,5 @@ __pycache__/
 .vscode/
 *.log
 .env
-docs/api/
-site/
+docs/_build/
+docs/codigo/
