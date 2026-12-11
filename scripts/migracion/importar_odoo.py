@@ -50,6 +50,7 @@ class Importer:
         self._departments = {}
         self._loaded = {}
         self._inactive = {}
+        self._portal_people = None
 
     # ------------------------------------------------------------------
     # Lectura
@@ -81,7 +82,8 @@ class Importer:
             return collection
         company, legajo = str(doc.get("empresa") or "").strip(), str(doc.get("legajo") or "").strip()
         if not legajo:
-            company, legajo = self.raw_keys.get(str(doc.get("employeeId") or ""), (company, "?"))
+            company, legajo = (self.raw_keys.get(str(doc.get("employeeId") or ""))
+                               or self._portal_key(doc) or (company, "?"))
         parts = [company, f"legajo {legajo}"]
         if doc.get("fechaInicio"):
             parts.append(str(doc["fechaInicio"])[:10])
@@ -209,7 +211,26 @@ class Importer:
                 self.issue(collection, doc, str(skip))
             except Exception as error:  # noqa: BLE001 - se informa y se sigue con el resto
                 self.counts[collection]["no cargados"] += 1
-                self.issue(collection, doc, f"Odoo lo rechazó: {str(error).splitlines()[0][:200]}")
+                self.issue(collection, doc, f"Odoo lo rechazó: {self._without_names(doc, error)}")
+
+    def _without_names(self, doc, error):
+        """Primera línea del error de Odoo, sin el nombre de la persona.
+
+        Odoo nombra al empleado en sus mensajes y el informe se comparte: la persona ya queda identificada por
+        empresa y legajo.
+        """
+        lines = str(error).splitlines()
+        message = lines[0] if lines else type(error).__name__
+        names = {str(doc.get("colaborador") or "").strip()}
+        try:
+            employee = self._employee_of(doc)
+            if employee:
+                names.add(employee.name or "")
+        except Exception:  # noqa: BLE001, S110 - el informe sale igual, con el nombre que trae el documento
+            pass
+        for name in sorted(filter(None, names), key=len, reverse=True):
+            message = re.sub(re.escape(name), "«la persona»", message, flags=re.IGNORECASE)
+        return message[:200]
 
     def import_employees(self):
         self.profiles = {doc["_id"]: doc for doc in self.load("perfiles")}
@@ -274,7 +295,34 @@ class Importer:
         if not employee:
             key = (str(doc.get("empresa") or "").strip(), str(doc.get("legajo") or "").strip())
             employee = self.employees.get(self.employee_keys.get(key))
+        if not employee and (key := self._portal_key(doc)):
+            employee = self.employees.get(self.employee_keys.get(key))
         return employee
+
+    def _portal_key(self, doc):
+        """(empresa, legajo) de la persona a la que apunta `portalPersonId`.
+
+        Las asignaciones cargadas desde el portal de sectores no apuntan al empleado sino a su registro en
+        `sector_portal_people`, que tiene la empresa y el legajo de la app.
+        """
+        person_id = str(doc.get("portalPersonId") or "")
+        if not person_id:
+            return None
+        if self._portal_people is None:
+            self._portal_people = {
+                str(key): person for person in self.load("sector_portal_people")
+                for key in (person.get("_id"), person.get("id")) if key}
+        person = self._portal_people.get(person_id)
+        if not person:
+            return None
+        return str(person.get("empresa") or "").strip(), str(person.get("legajo") or "").strip()
+
+    def _in_app_roster(self, doc):
+        """Si la persona del documento está en el padrón de la app, aunque su ficha no se haya cargado."""
+        if str(doc.get("employeeId") or "") in self.raw_keys:
+            return True
+        key = (str(doc.get("empresa") or "").strip(), str(doc.get("legajo") or "").strip())
+        return bool(key[1]) and key in set(self.raw_keys.values())
 
     def import_assignments(self):
         docs = [doc for doc in self.load("asignaciones_persona_puesto") if not doc.get("esPrincipal")]
@@ -418,6 +466,9 @@ class Importer:
         employee = self._employee_of(doc)
         date = self.date(doc.get("fechaEgreso"), "fecha de egreso", required=True)
         if not employee:
+            if self._in_app_roster(doc):
+                # Está en el padrón pero su ficha no se cargó: crearle otra la duplicaría
+                raise Skip("su empleado no se cargó (ver employees)")
             if self.config.get("egresos_sin_empleado") != "crear":
                 raise Skip("no está en el padrón de la app (¿externo?): no se carga")
             company = self.company(doc)

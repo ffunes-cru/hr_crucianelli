@@ -212,9 +212,11 @@ def _plain(value):
     return value
 
 
-# Lo que carga hoy `importar_odoo.py`. Bajar sólo esto son unas 1.500 lecturas, no las 23.000 de la base.
+# Lo que carga hoy `importar_odoo.py`. Bajar sólo esto son unas 1.900 lecturas, no las 23.000 de la base.
+# `sector_portal_people` no se importa: sirve para encontrar al empleado de las asignaciones del portal.
 IMPORTED_COLLECTIONS = (
     "employees", "perfiles", "asignaciones_persona_puesto", "novedades", "egresos", "vacaciones_saldos",
+    "sector_portal_people",
 )
 
 
