@@ -42,7 +42,7 @@ la mañana en Argentina). La base tiene unos 23.000 documentos, así que:
 
 - `esquema` directo contra Firestore lee todo: no correrlo más de una vez por día. Con los datos ya bajados,
   usar `esquema --desde <carpeta>`, que no lee de Firestore.
-- `datos` baja sólo las colecciones que usa el importador (unas 1.500 lecturas). `--colecciones a b` elige
+- `datos` baja sólo las colecciones que usa el importador (unas 1.900 lecturas). `--colecciones a b` elige
   otras y `--todas` baja todo.
 - `datos` guarda cada colección al terminarla y no vuelve a leer las que ya están en la carpeta
   (`--rehacer` las lee de nuevo).
@@ -104,6 +104,9 @@ saldos de vacaciones, novedades, egresos.
 - Novedad con fin anterior al inicio, superpuesta con otra de la misma persona, o en horas sobre un tipo que
   se carga por día.
 - Egreso de alguien que no está en el padrón de la app, salvo con `egresos_sin_empleado: crear`.
+
+Las asignaciones cargadas desde el portal de sectores apuntan a `sector_portal_people` y no al empleado: el
+importador lo encuentra por la empresa y el legajo de esa colección, que `datos` baja con las demás.
 
 Las novedades en horas no tienen horario en la app: se cargan desde las 8:00 y lo aclara la descripción.
 Usuarios, capacitaciones, polivalencia, evaluaciones, organigramas y adjuntos no se migran todavía.

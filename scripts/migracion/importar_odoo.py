@@ -50,6 +50,7 @@ class Importer:
         self._departments = {}
         self._loaded = {}
         self._inactive = {}
+        self._portal_people = None
 
     # ------------------------------------------------------------------
     # Lectura
@@ -81,7 +82,8 @@ class Importer:
             return collection
         company, legajo = str(doc.get("empresa") or "").strip(), str(doc.get("legajo") or "").strip()
         if not legajo:
-            company, legajo = self.raw_keys.get(str(doc.get("employeeId") or ""), (company, "?"))
+            company, legajo = (self.raw_keys.get(str(doc.get("employeeId") or ""))
+                               or self._portal_key(doc) or (company, "?"))
         parts = [company, f"legajo {legajo}"]
         if doc.get("fechaInicio"):
             parts.append(str(doc["fechaInicio"])[:10])
@@ -274,7 +276,27 @@ class Importer:
         if not employee:
             key = (str(doc.get("empresa") or "").strip(), str(doc.get("legajo") or "").strip())
             employee = self.employees.get(self.employee_keys.get(key))
+        if not employee and (key := self._portal_key(doc)):
+            employee = self.employees.get(self.employee_keys.get(key))
         return employee
+
+    def _portal_key(self, doc):
+        """(empresa, legajo) de la persona a la que apunta `portalPersonId`.
+
+        Las asignaciones cargadas desde el portal de sectores no apuntan al empleado sino a su registro en
+        `sector_portal_people`, que tiene la empresa y el legajo de la app.
+        """
+        person_id = str(doc.get("portalPersonId") or "")
+        if not person_id:
+            return None
+        if self._portal_people is None:
+            self._portal_people = {
+                str(key): person for person in self.load("sector_portal_people")
+                for key in (person.get("_id"), person.get("id")) if key}
+        person = self._portal_people.get(person_id)
+        if not person:
+            return None
+        return str(person.get("empresa") or "").strip(), str(person.get("legajo") or "").strip()
 
     def import_assignments(self):
         docs = [doc for doc in self.load("asignaciones_persona_puesto") if not doc.get("esPrincipal")]
