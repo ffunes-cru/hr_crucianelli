@@ -211,7 +211,26 @@ class Importer:
                 self.issue(collection, doc, str(skip))
             except Exception as error:  # noqa: BLE001 - se informa y se sigue con el resto
                 self.counts[collection]["no cargados"] += 1
-                self.issue(collection, doc, f"Odoo lo rechazó: {str(error).splitlines()[0][:200]}")
+                self.issue(collection, doc, f"Odoo lo rechazó: {self._without_names(doc, error)}")
+
+    def _without_names(self, doc, error):
+        """Primera línea del error de Odoo, sin el nombre de la persona.
+
+        Odoo nombra al empleado en sus mensajes y el informe se comparte: la persona ya queda identificada por
+        empresa y legajo.
+        """
+        lines = str(error).splitlines()
+        message = lines[0] if lines else type(error).__name__
+        names = {str(doc.get("colaborador") or "").strip()}
+        try:
+            employee = self._employee_of(doc)
+            if employee:
+                names.add(employee.name or "")
+        except Exception:  # noqa: BLE001, S110 - el informe sale igual, con el nombre que trae el documento
+            pass
+        for name in sorted(filter(None, names), key=len, reverse=True):
+            message = re.sub(re.escape(name), "«la persona»", message, flags=re.IGNORECASE)
+        return message[:200]
 
     def import_employees(self):
         self.profiles = {doc["_id"]: doc for doc in self.load("perfiles")}

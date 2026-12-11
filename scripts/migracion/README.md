@@ -77,7 +77,9 @@ MIGRACION_DATOS=~/migracion-rrhh-datos MIGRACION_EQUIVALENCIAS=~/migracion-rrhh-
   `MIGRACION_INFORME=<archivo>` deja el informe en un archivo.
 - **Se puede repetir**: cada registro queda atado al identificador del documento de la app. Al volver a
   correr, el padrón se actualiza y las novedades, asignaciones y egresos que ya están no se duplican.
-- **El informe** nombra cada caso por empresa, legajo y documento (`employees/<id>`), nunca por nombre.
+- **El informe** nombra cada caso por empresa, legajo y documento (`employees/<id>`), nunca por nombre. Cuando
+  Odoo rechaza un registro, su mensaje nombra al empleado: el informe lo reemplaza por «la persona». Igual
+  conviene leerlo antes de compartirlo.
 
 Orden: sectores y puestos (se crean a medida que aparecen), empleados, puestos secundarios, asignaciones y
 saldos de vacaciones, novedades, egresos.
