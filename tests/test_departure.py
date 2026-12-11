@@ -165,6 +165,18 @@ class TestDeparture(TransactionCase):
         self.assertAlmostEqual(report.rate_voluntary, 1 / 9 * 100, places=1)
         self.assertEqual(self.Departure.search_count(report._departure_domain()), 2)
 
+    def test_los_externos_no_cuentan_en_la_rotacion(self):
+        year_start = self.today.replace(month=1, day=1)
+        external = self.env["hr.employee"].create({
+            "name": "Persona de agencia", "company_id": self.company.id, "department_id": self.sector.id,
+            "employee_type": "contractor", "contract_date_start": date(self.today.year - 2, 1, 1)})
+        self._departure(external, self.today)
+        self._departure(self.employees[1], self.today)
+        report = self.env["hr.turnover.report"].create({
+            "date_from": year_start, "date_to": self.today, "company_ids": [(6, 0, self.company.ids)]})
+        self.assertEqual((report.headcount_start, report.headcount_end, report.departures), (10, 9, 1))
+        self.assertNotIn(external, self.Departure.search(report._departure_domain()).employee_id)
+
     def test_rotacion_sin_dotacion(self):
         report = self.env["hr.turnover.report"].create({
             "date_from": date(1990, 1, 1), "date_to": date(1990, 12, 31),

@@ -13,6 +13,8 @@ marcar a quien integra Dirección.
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
+# Externos (agencia, contratistas y pasantes): no son de la nómina, no cuentan en la dotación ni en la rotación
+EXTERNAL_EMPLOYEE_TYPES = ("trainee", "contractor", "freelance")
 CUIL_WEIGHTS = (5, 4, 3, 2, 7, 6, 5, 4, 3, 2)
 
 
