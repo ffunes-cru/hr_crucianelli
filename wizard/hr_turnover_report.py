@@ -9,6 +9,8 @@ from datetime import timedelta
 
 from odoo import api, fields, models
 
+from ..models.hr_employee import EXTERNAL_EMPLOYEE_TYPES
+
 
 class HrTurnoverReport(models.TransientModel):
     """Rotación total, voluntaria e involuntaria de un período."""
@@ -35,18 +37,19 @@ class HrTurnoverReport(models.TransientModel):
     rate_involuntary = fields.Float(string="Rotación involuntaria (%)", compute="_compute_turnover", digits=(16, 1))
 
     def _departure_domain(self):
-        """@return Dominio de los egresos efectivos del período y el alcance elegidos."""
+        """@return Dominio de los egresos efectivos del período y el alcance elegidos, sin los de externos."""
         self.ensure_one()
         domain = [
             ("state", "=", "done"), ("date", ">=", self.date_from), ("date", "<=", self.date_to),
             ("company_id", "in", self.company_ids.ids),
+            ("employee_id.employee_type", "not in", EXTERNAL_EMPLOYEE_TYPES),
         ]
         if self.department_id:
             domain.append(("department_id", "child_of", self.department_id.id))
         return domain
 
     def _headcount(self, date):
-        """Personas en la dotación al terminar el día `date`.
+        """Personas en la dotación al terminar el día `date`. Los externos no cuentan.
 
         Cuenta a quien ingresó hasta ese día y no tiene un egreso efectivo hasta ese día. Sin fecha de
         ingreso cargada se toma la de alta de la ficha.
@@ -55,7 +58,7 @@ class HrTurnoverReport(models.TransientModel):
         @return Cantidad de personas.
         """
         self.ensure_one()
-        domain = [("company_id", "in", self.company_ids.ids)]
+        domain = [("company_id", "in", self.company_ids.ids), ("employee_type", "not in", EXTERNAL_EMPLOYEE_TYPES)]
         if self.department_id:
             domain.append(("department_id", "child_of", self.department_id.id))
         employees = self.env["hr.employee"].sudo().with_context(active_test=False).search(domain)
