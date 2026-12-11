@@ -103,7 +103,8 @@ saldos de vacaciones, novedades, egresos.
 - CUIL inválido o fecha de nacimiento ambigua: la ficha se carga sin ese dato.
 - Novedad con fin anterior al inicio, superpuesta con otra de la misma persona, o en horas sobre un tipo que
   se carga por día.
-- Egreso de alguien que no está en el padrón de la app, salvo con `egresos_sin_empleado: crear`.
+- Egreso de alguien que no está en el padrón de la app, salvo con `egresos_sin_empleado: crear`. Si la persona
+  está en el padrón pero su ficha no se cargó, el informe lo dice así y no se le crea otra ficha.
 
 Las asignaciones cargadas desde el portal de sectores apuntan a `sector_portal_people` y no al empleado: el
 importador lo encuentra por la empresa y el legajo de esa colección, que `datos` baja con las demás.

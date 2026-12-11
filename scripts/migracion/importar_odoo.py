@@ -298,6 +298,13 @@ class Importer:
             return None
         return str(person.get("empresa") or "").strip(), str(person.get("legajo") or "").strip()
 
+    def _in_app_roster(self, doc):
+        """Si la persona del documento está en el padrón de la app, aunque su ficha no se haya cargado."""
+        if str(doc.get("employeeId") or "") in self.raw_keys:
+            return True
+        key = (str(doc.get("empresa") or "").strip(), str(doc.get("legajo") or "").strip())
+        return bool(key[1]) and key in set(self.raw_keys.values())
+
     def import_assignments(self):
         docs = [doc for doc in self.load("asignaciones_persona_puesto") if not doc.get("esPrincipal")]
         self.each("asignaciones_persona_puesto", docs, self._assignment)
@@ -440,6 +447,9 @@ class Importer:
         employee = self._employee_of(doc)
         date = self.date(doc.get("fechaEgreso"), "fecha de egreso", required=True)
         if not employee:
+            if self._in_app_roster(doc):
+                # Está en el padrón pero su ficha no se cargó: crearle otra la duplicaría
+                raise Skip("su empleado no se cargó (ver employees)")
             if self.config.get("egresos_sin_empleado") != "crear":
                 raise Skip("no está en el padrón de la app (¿externo?): no se carga")
             company = self.company(doc)
