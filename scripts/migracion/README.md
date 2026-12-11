@@ -94,7 +94,7 @@ saldos de vacaciones, novedades, egresos.
 | `tipos_novedad` | Tipo de la app → código de Odoo. `null`: no se migra (las que salen del reloj) |
 | `motivos_egreso` | Motivo de la app → motivo de Odoo. El que no existe se crea |
 | `vacaciones_años` | Años de los que se generan las asignaciones LCT antes de cargar las vacaciones |
-| `egresos_sin_empleado` | `omitir` (por defecto) o `crear` una ficha archivada para el egresado |
+| `egresos_sin_empleado` | `omitir` (por defecto); `externo`: ficha de externo (tipo Contratista, sin legajo, fuera de la dotación y la rotación) con su egreso; `crear`: ficha con su legajo, como empleado |
 | `fechas_con_barras` | `preguntar` (por defecto) o `dia_mes` para aceptar todas como día/mes |
 | `correcciones` | Por documento: campos que reemplazan a los de la app, u `"omitir"` |
 
@@ -103,13 +103,17 @@ saldos de vacaciones, novedades, egresos.
 - Empleado con fecha de ingreso ambigua (con barras, día y mes hasta 12), con un prefijo de legajo que no es
   el de su empresa o de una empresa que no está en Odoo. Sus novedades tampoco se cargan.
 - CUIL inválido o fecha de nacimiento ambigua: la ficha se carga sin ese dato.
-- Novedad con fin anterior al inicio, superpuesta con otra de la misma persona, o en horas sobre un tipo que
-  se carga por día.
-- Egreso de alguien que no está en el padrón de la app, salvo con `egresos_sin_empleado: crear`. Si la persona
+- Novedad con fin anterior al inicio, superpuesta con otra de la misma persona (el informe dice con cuál), o
+  en horas sobre un tipo que se carga por día. Si es la misma novedad repetida (mismo tipo y fechas), se cuenta
+  como repetida y no va a la lista para revisar.
+- Egreso de alguien que no está en el padrón de la app, salvo con `egresos_sin_empleado: externo` o `crear`. Si la persona
   está en el padrón pero su ficha no se cargó, el informe lo dice así y no se le crea otra ficha.
 
 Las asignaciones cargadas desde el portal de sectores apuntan a `sector_portal_people` y no al empleado: el
-importador lo encuentra por la empresa y el legajo de esa colección, que `datos` baja con las demás.
+importador lo encuentra por la empresa y el legajo de esa colección, que `datos` baja con las demás. Si la
+misma asignación ya está (la app la tenía dos veces), se cuenta como repetida. Si su puesto ya no está entre
+los perfiles de la app, se carga con un puesto archivado "Puesto que ya no está en la app", para no perder la
+historia; RR. HH. le puede poner el nombre real.
 
 Las novedades en horas no tienen horario en la app: se cargan desde las 8:00 y lo aclara la descripción.
 Usuarios, capacitaciones, polivalencia, evaluaciones, organigramas y adjuntos no se migran todavía.

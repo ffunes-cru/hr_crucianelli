@@ -335,18 +335,44 @@ class Importer:
         if not employee:
             raise Skip("su empleado no se cargó")
         job = self.job(doc.get("puestoId"))
+        result = "creadas"
         if not job:
-            raise Skip("el puesto no está entre los perfiles")
+            job = self._missing_job(doc.get("puestoId"))
+            result = "creadas con un puesto que ya no está en la app"
         start = self.date(doc.get("fechaDesde"), "fecha desde", required=True)
         end = self.date(doc.get("fechaHasta"), "fecha hasta")
         if doc.get("activo") is False and not end:
             raise Skip("asignación inactiva sin fecha de fin")
-        assignment = self.env["hr.employee.job.assignment"].create({
+        Assignment = self.env["hr.employee.job.assignment"]
+        overlap = [("employee_id", "=", employee.id), ("job_id", "=", job.id),
+                   "|", ("date_end", "=", False), ("date_end", ">=", start)]
+        if end:
+            overlap.append(("date_start", "<=", end))
+        if Assignment.search_count(overlap, limit=1):
+            # La app la tiene dos veces (una cargada desde el portal de sectores)
+            return "repetidas en la app (no se cargan)"
+        assignment = Assignment.create({
             "employee_id": employee.id, "job_id": job.id, "date_start": start, "date_end": end,
             **({} if job.department_id else {"department_id": employee.department_id.id}),
         })
         self.remember("asignaciones_persona_puesto", doc["_id"], assignment)
-        return "creadas"
+        return result
+
+    def _missing_job(self, profile_id):
+        """Puesto archivado para una asignación cuyo perfil ya no está en la app (el puesto se dio de baja).
+
+        Conserva la historia de la persona; RR. HH. le puede poner el nombre real después.
+        """
+        key = f"faltante_{str(profile_id or '').strip()}"
+        job = self.find("perfiles", key)
+        if not job:
+            job = self.env["hr.job"].create({
+                "name": f"Puesto que ya no está en la app ({str(profile_id or '?').strip()[:8]})",
+                "company_id": False, "active": False,
+            })
+            self.remember("perfiles", key, job)
+            self.counts["puestos"]["creados archivados (ya no están en la app)"] += 1
+        return job
 
     def import_leaves(self):
         docs = self.load("novedades")
@@ -423,11 +449,16 @@ class Importer:
             note = f"{note} (migrado: {amount:g} h, horario estimado)".strip()
         vals["name"] = note or str(doc.get("tipo")).strip()
         Leave = self.env["hr.leave"].with_company(employee.company_id)
-        if Leave.search_count([
+        other = Leave.search([
             ("employee_id", "=", employee.id), ("state", "not in", ("refuse", "cancel")),
             ("request_date_from", "<=", end), ("request_date_to", ">=", start),
-        ], limit=1) and not hours:
-            raise Skip("se superpone con otra novedad de la misma persona")
+        ], limit=1)
+        if other and not hours:
+            other_type = other.holiday_status_id
+            if other_type == leave_type and (other.request_date_from, other.request_date_to) == (start, end):
+                return "repetidas en la app (no se cargan)"
+            raise Skip(f"se superpone con {other_type.code or other_type.name} del "
+                       f"{other.request_date_from:%d/%m/%Y} al {other.request_date_to:%d/%m/%Y}")
         leave = Leave.create(vals)
         if leave.state in ("confirm", "validate1"):
             leave.action_approve()
@@ -465,23 +496,33 @@ class Importer:
             return "ya estaban"
         employee = self._employee_of(doc)
         date = self.date(doc.get("fechaEgreso"), "fecha de egreso", required=True)
+        external_note = ""
         if not employee:
             if self._in_app_roster(doc):
                 # Está en el padrón pero su ficha no se cargó: crearle otra la duplicaría
                 raise Skip("su empleado no se cargó (ver employees)")
-            if self.config.get("egresos_sin_empleado") != "crear":
+            mode = self.config.get("egresos_sin_empleado") or "omitir"
+            if mode not in ("crear", "externo"):
                 raise Skip("no está en el padrón de la app (¿externo?): no se carga")
             company = self.company(doc)
-            employee = self.env["hr.employee"].with_company(company).create({
+            vals = {
                 "name": str(doc.get("colaborador") or "").strip() or "Sin nombre", "company_id": company.id,
-                "legajo": self.legajo(doc), "department_id": self.department(doc.get("sector")).id,
-            })
+                "department_id": self.department(doc.get("sector")).id,
+            }
+            if mode == "externo":
+                # Sin legajo: el de la app puede ser de la agencia y chocar con uno de la nómina
+                vals["employee_type"] = "contractor"
+                external_note = f"Externo. Legajo en la app: {str(doc.get('legajo') or '-').strip()}"
+            else:
+                vals["legajo"] = self.legajo(doc)
+            employee = self.env["hr.employee"].with_company(company).create(vals)
             self.remember("egresos_persona", doc["_id"], employee)
-            self.counts["egresos"]["fichas creadas para egresados"] += 1
+            self.counts["egresos"]["fichas de externos creadas" if external_note else "fichas creadas para egresados"] += 1
         reason, rotation = self._reason(doc)
+        description = str(doc.get("observaciones") or doc.get("motivoDetalle") or "").strip()
         vals = {
             "employee_id": employee.id, "date": date, "reason_id": reason.id,
-            "description": str(doc.get("observaciones") or doc.get("motivoDetalle") or "").strip() or False,
+            "description": "\n".join(filter(None, [external_note, description])) or False,
         }
         if rotation:
             vals["rotation_type"] = rotation

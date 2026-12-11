@@ -5,11 +5,13 @@
   "tipos_novedad": {
     "Ausencia por Enfermedad": "ENF",
     "Vacaciones": "VAC",
+    "Viaje de trabajo": "VIAJE",
+    "Home Office": "HO",
     "Tardanza": null
   },
   "motivos_egreso": {"Renuncia Voluntaria": "Renuncia"},
   "vacaciones_años": [2025, 2026],
-  "egresos_sin_empleado": "omitir",
+  "egresos_sin_empleado": "externo",
   "fechas_con_barras": "preguntar",
   "correcciones": {
     "employees/<id del documento>": {"fechaIngreso": "2021-04-03"},
