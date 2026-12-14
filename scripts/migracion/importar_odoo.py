@@ -442,6 +442,117 @@ class Importer:
             "requirement_ids": [line for line in requirements if line],
         }
 
+    # ------------------------------------------------------------------
+    # Polivalencia F09-07 (fase 5, con hr_crucianelli_skills)
+    # ------------------------------------------------------------------
+    def import_polyvalence(self):
+        """Funciones de la matriz y calificaciones con su historial. Sin `hr_crucianelli_skills` no se carga."""
+        if "hr.skill.level" not in self.env or "polyvalence_value" not in self.env["hr.skill.level"]._fields:
+            return
+        self._f0907 = self.env.ref("hr_crucianelli_skills.skill_type_f0907")
+        self._f0907_levels = {level.polyvalence_value: level for level in self._f0907.skill_level_ids}
+        self.each("skills", self.load("skills"), self._function)
+        history = defaultdict(list)
+        for doc in self.load("historial_polivalencia"):
+            history[str(doc.get("registroId") or "")].append(doc)
+        self._rating_history = history
+        self.each("registros_polivalencia", self.load("registros_polivalencia"), self._rating)
+
+    def _f0907_level(self, value):
+        try:
+            return self._f0907_levels[int(value)]
+        except (KeyError, TypeError, ValueError):
+            raise Skip(f"nivel fuera de la escala F09-07 ({value})") from None
+
+    def _function(self, doc):
+        if self.find("skills", doc["_id"]):
+            return "ya estaban"
+        department = self.department(doc.get("sector"))
+        if not department:
+            raise Skip("la función no tiene sector")
+        name = str(doc.get("nombreHabilidad") or "").strip()
+        if not name:
+            raise Skip("la función no tiene nombre")
+        vals = {
+            "name": name, "skill_type_id": self._f0907.id, "department_id": department.id,
+            "category": str(doc.get("categoria") or doc.get("subgrupo") or "").strip() or False,
+            "description": str(doc.get("descripcion") or "").strip() or False,
+            "min_coverage": max(int(doc.get("coberturaMinima") or 0), 0),
+            "active": doc.get("activa") is not False,
+            "sequence": int(doc.get("orden") or 10),
+        }
+        if doc.get("puestoId"):
+            vals["job_id"] = self.job(doc["puestoId"]).id
+        if doc.get("nivelObjetivo") not in (None, ""):
+            vals["target_level_id"] = self._f0907_level(doc["nivelObjetivo"]).id
+        self.remember("skills", doc["_id"], self.env["hr.skill"].create(vals))
+        return "creadas"
+
+    def _employee_by_legajo(self, raw):
+        """Persona de una calificación: la app guarda solo el legajo, con la letra de la empresa (F, L) o sin
+        letra para la empresa que no tiene prefijo."""
+        match = re.match(r"^([A-Za-z]*)\s*(\d+)$", str(raw or "").strip())
+        if not match:
+            raise Skip("el legajo no es un número (¿externo cargado por nombre?)")
+        prefix, number = match.group(1).upper(), int(match.group(2))
+        prefixes = self.config.get("prefijos_legajo", {})
+        names = [name for name in self.config.get("empresas", {}) if str(prefixes.get(name) or "").upper() == prefix]
+        if len(names) != 1:
+            raise Skip(f"no se sabe de qué empresa es el legajo (prefijo '{prefix}')")
+        company = self.company({"empresa": names[0]})
+        employee = self.env["hr.employee"].with_context(active_test=False).search(
+            [("company_id", "=", company.id), ("legajo", "=", number)])
+        if len(employee) != 1:
+            raise Skip("no hay una ficha con ese legajo" if not employee else "hay más de una ficha con ese legajo")
+        return employee
+
+    def _rating(self, doc):
+        """Calificación vigente y, antes, una por cada cambio del historial: cada una vale desde su fecha hasta el
+        día anterior a la siguiente, como guarda el historial `hr_skills`."""
+        if self.find("registros_polivalencia", doc["_id"]):
+            return "ya estaban"
+        employee = self._employee_by_legajo(doc.get("legajo"))
+        skill = self.find("skills", doc.get("skillId"))
+        if not skill:
+            raise Skip("su función no se cargó (ver skills)")
+        Rating = self.env["hr.employee.skill"]
+        if Rating.search_count([("employee_id", "=", employee.id), ("skill_id", "=", skill.id)]):
+            return "repetidas en la app (no se cargan)"
+        origins = {"manual": "manual", "excel": "excel", "migracion": "migration", "edicion_masiva": "bulk",
+                   "capacitacion": "training"}
+        steps = []
+        for entry in sorted(self._rating_history.get(str(doc["_id"]), []), key=lambda e: str(e.get("fecha") or "")):
+            day = self.date(entry.get("fecha"), "fecha del historial")
+            if day:
+                steps.append({"day": day, "value": entry.get("nivelNuevo"), "evaluator": entry.get("usuario"),
+                              "note": entry.get("observacion"), "origin": origins.get(entry.get("origen"), "migration")})
+        current_day = self.date(doc.get("fechaEvaluacion") or doc.get("updatedAt"), "fecha de evaluación", required=True)
+        current = {"day": current_day, "value": doc.get("nivel"), "evaluator": doc.get("evaluadoPor"),
+                   "note": doc.get("observaciones"), "origin": "migration"}
+        if steps and self._f0907_level(steps[-1]["value"]) == self._f0907_level(current["value"]):
+            last = steps[-1]
+            last.update({k: v for k, v in current.items() if k in ("evaluator", "note") and v})
+            last["day"] = min(last["day"], current["day"])
+        else:
+            current["day"] = max([current["day"]] + [step["day"] for step in steps])
+            steps.append(current)
+        by_day = {}
+        for step in steps:  # dos cambios el mismo día: queda el último
+            by_day[step["day"]] = step
+        steps = [by_day[day] for day in sorted(by_day)]
+        vigente = None
+        for index, step in enumerate(steps):
+            following = steps[index + 1]["day"] if index + 1 < len(steps) else None
+            vigente = Rating.create({
+                "employee_id": employee.id, "skill_id": skill.id, "skill_type_id": self._f0907.id,
+                "skill_level_id": self._f0907_level(step["value"]).id, "valid_from": step["day"],
+                "valid_to": following - datetime.timedelta(days=1) if following else False,
+                "evaluator": str(step["evaluator"] or "").strip() or False,
+                "note": str(step["note"] or "").strip() or False, "origin": step["origin"],
+            })
+        self.remember("registros_polivalencia", doc["_id"], vigente)
+        return "cargadas con historial" if len(steps) > 1 else "cargadas"
+
     def import_leaves(self):
         docs = self.load("novedades")
         codes = self.config.get("tipos_novedad", {})
@@ -605,6 +716,7 @@ class Importer:
             doc["_id"]: doc for doc in self.load("employees") if str(doc.get("estado") or "").upper() == "INACTIVO"}
         self.import_assignments()
         self.import_profiles()
+        self.import_polyvalence()
         self.import_leaves()       # antes de los egresos: a una ficha archivada no se le cargan novedades
         self.import_departures()
         return self.report()

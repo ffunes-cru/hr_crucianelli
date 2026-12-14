@@ -42,7 +42,7 @@ la mañana en Argentina). La base tiene unos 23.000 documentos, así que:
 
 - `esquema` directo contra Firestore lee todo: no correrlo más de una vez por día. Con los datos ya bajados,
   usar `esquema --desde <carpeta>`, que no lee de Firestore.
-- `datos` baja sólo las colecciones que usa el importador (unas 1.900 lecturas). `--colecciones a b` elige
+- `datos` baja sólo las colecciones que usa el importador (unas 17.500 lecturas, 15.600 de ellas de polivalencia). `--colecciones a b` elige
   otras y `--todas` baja todo.
 - `datos` guarda cada colección al terminarla y no vuelve a leer las que ya están en la carpeta
   (`--rehacer` las lee de nuevo).
@@ -122,4 +122,18 @@ características, aspectos ergonómicos, responsabilidades, tareas y requisitos.
 no se pisa. Del perfil no se cargan todavía las competencias requeridas (paso 7 de la fase 5), a quién reporta el
 puesto (organigramas, fase 6) ni los ocupantes externos.
 
-Usuarios, capacitaciones, polivalencia, evaluaciones, organigramas y adjuntos no se migran todavía.
+Con el mismo módulo se carga la polivalencia F09-07:
+
+- Las **funciones** (`skills`), con su sector, puesto, categoría, nivel objetivo y cobertura mínima. Las inactivas
+  quedan archivadas.
+- Las **calificaciones** (`registros_polivalencia`), con su **historial** (`historial_polivalencia`): una calificación
+  por cada cambio de nivel, que vale desde su fecha hasta el día anterior al cambio siguiente, con quién evaluó, la
+  observación y el origen. La vigente es la de la app.
+- La persona sale del legajo: la letra es la de la empresa (`prefijos_legajo`) y sin letra es la empresa que no
+  tiene prefijo. Un legajo que no es un número (externos cargados por nombre) se informa sin copiarlo.
+- Una segunda calificación de la misma persona en la misma función se cuenta como repetida.
+
+Bajar estas tres colecciones son unas 15.600 lecturas de Firestore: `datos` solo baja las que todavía no están en la
+carpeta.
+
+Usuarios, capacitaciones, equipos, evaluaciones, organigramas y adjuntos no se migran todavía.
