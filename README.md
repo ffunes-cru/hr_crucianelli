@@ -72,17 +72,26 @@ muestra por mes, motivo, tipo y sector.
 
 Los egresos sólo los ve RR. HH. (`hr.group_hr_user`), de sus empresas.
 
-## Próximos pasos
+## Migración desde Gestión de Personas
 
-Script de migración del padrón desde Firebase. Novedades y vacaciones están en `hr_crucianelli_holidays`; el
-control de fichadas, en `hr_crucianelli_attendance`.
+La [guía de migración](scripts/migracion/README.md) describe la exportación desde Firestore, las
+equivalencias y el importador de padrón, puestos secundarios, vacaciones, novedades y egresos. El
+importador simula la carga por defecto y genera un informe de los casos que requieren revisión.
 
 ## Tests
 
+Usá Odoo 19 Community y una base PostgreSQL de prueba. El CI usa PostgreSQL 16. Desde el checkout
+de Odoo, si `hr_crucianelli` está clonado como carpeta hermana, agregá su directorio padre a la
+ruta de addons:
+
 ```sh
-.venv/bin/python odoo-bin -d <base_de_prueba> --addons-path=addons,odoo/addons \
-    -i hr_crucianelli --test-tags=/hr_crucianelli --stop-after-init
+.venv/bin/python odoo-bin -d rrhh_pruebas --addons-path=addons,.. \
+    -i hr_crucianelli --test-tags=/hr_crucianelli --without-demo=True --stop-after-init
 ```
+
+Para pruebas de integración con vacaciones, fichadas o capacitaciones, los repositorios
+`hr_crucianelli_holidays`, `hr_crucianelli_attendance` y `hr_crucianelli_training` detallan en su CI
+los módulos de OCA y los paquetes de Python que necesitan.
 
 ## Documentación
 
