@@ -84,6 +84,8 @@ class Importer:
         if not legajo:
             company, legajo = (self.raw_keys.get(str(doc.get("employeeId") or ""))
                                or self._portal_key(doc) or (company, "?"))
+        if not re.match(r"^[A-Za-z]{0,2}\s*\d+$", legajo) and legajo != "?":
+            legajo = "(no es un número)"  # puede ser el nombre de un externo: no va al informe
         parts = [company, f"legajo {legajo}"]
         if doc.get("fechaInicio"):
             parts.append(str(doc["fechaInicio"])[:10])
