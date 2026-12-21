@@ -16,7 +16,7 @@ anterior con datos reales.
 | 2. Novedades y vacaciones | Novedades, vacaciones LCT, control de fichadas | Hecha, en prueba |
 | 3. Egresos e indicadores | Bajas, rotación, ausentismo | Hecha, en prueba |
 | 4. Capacitaciones | Cursos, programa F09-20, eficacia | Paso 1 de 9 hecho; pausada |
-| 5. Desarrollo y polivalencia | Perfiles de puesto, evaluaciones, matriz F09-07 | En curso: paso 1 de 9 |
+| 5. Desarrollo y polivalencia | Perfiles de puesto, evaluaciones, matriz F09-07 | En curso: pasos 1 a 3 de 9 hechos |
 | 6. Organigramas y cierre | Organigramas con versiones, la app queda de respaldo | Sin empezar |
 
 La nómina va aparte, en los repos `payroll_arg`, con sus propias reglas.
