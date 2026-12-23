@@ -5,6 +5,14 @@ RR. HH. y el Responsable de sector, este solo en sus sectores.
 
 El puesto principal es el campo *Puesto* de la ficha.
 
+En la nómina, usá **Puestos** en la fila de la persona. Podés corregir el puesto principal de su versión vigente
+y agregar o cerrar puestos secundarios con **Desde** y **Hasta**. Para registrar un cambio de puesto principal
+con fecha de vigencia propia, abrí el **Legajo digital** y creá una versión desde la línea de tiempo de la ficha.
+
+Desde **Empleados → Puestos** (o **Perfiles de puestos**, si está instalado el módulo de perfiles), abrí el
+puesto y elegí **Personas asignadas**. La lista incluye personal activo con ese puesto principal o secundario vigente,
+según las empresas habilitadas en Odoo.
+
 ## Cargar desde la ficha
 
 1. Entrar a **Empleados** y abrir la ficha de la persona.
