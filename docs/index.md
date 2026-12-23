@@ -10,7 +10,7 @@ Los menús están escritos como se ven en pantalla, en castellano.
 
 | Aplicación | Para qué se usa | Por dónde empezar |
 |---|---|---|
-| **Empleados** | Ficha de cada persona, sectores, puestos y egresos | [Legajo y CUIL](uso/empleados/legajo-cuil.md), [Registrar una baja](uso/empleados/egresos-cargar.md) |
+| **Empleados** | Ficha de cada persona, sectores, puestos y egresos | [Legajo y CUIL](uso/empleados/legajo-cuil.md), [Importar nómina](uso/empleados/importar-nomina.md), [Registrar una baja](uso/empleados/egresos-cargar.md) |
 | **Asistencias** | Fichadas del reloj y control de irregularidades | [Control de fichadas](uso/asistencias/control.md) |
 | **Novedades** | Novedades (enfermedad, licencias, faltas) y vacaciones, cada una en su menú | [Cargar una novedad](uso/novedades/cargar.md), [Cargar vacaciones](uso/novedades/vacaciones-cargar.md) |
 
@@ -45,6 +45,7 @@ trabaja en ese momento.
 :caption: 'Uso: Empleados'
 
 uso/empleados/legajo-cuil
+uso/empleados/importar-nomina
 uso/empleados/sectores
 uso/empleados/puestos-secundarios
 uso/empleados/egresos-cargar

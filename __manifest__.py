@@ -16,6 +16,7 @@
         "data/hr_departure_reason_names.xml",
         "data/ir_cron_data.xml",
         "views/hr_employee_views.xml",
+        "views/hr_roster_import_views.xml",
         "views/hr_employee_departure_views.xml",
         "views/hr_turnover_report_views.xml",
         "views/hr_employee_job_assignment_views.xml",

@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_roster_import_view_form" model="ir.ui.view">
+        <field name="name">hr.roster.import.form</field>
+        <field name="model">hr.roster.import</field>
+        <field name="arch" type="xml">
+            <form string="Importar nómina">
+                <field name="has_updates" invisible="1"/>
+                <group invisible="preview">
+                    <div colspan="2">
+                        Subí el archivo de <strong>Nómina de Personal → Exportar CSV</strong> de la app.
+                        Odoo busca las fichas activas por empresa y legajo.
+                    </div>
+                    <field name="filename" invisible="1"/>
+                    <field name="csv_file" filename="filename" readonly="preview"/>
+                </group>
+                <div invisible="not preview">
+                    <field name="preview" widget="html" nolabel="1"/>
+                </div>
+                <footer>
+                    <button type="object" name="action_preview" string="Ver vista previa"
+                            class="btn-primary" invisible="preview"/>
+                    <button type="object" name="action_apply" string="Aplicar cambios"
+                            class="btn-primary" invisible="not has_updates"
+                            confirm="Se van a actualizar las fichas con cambios en la vista previa. ¿Continuar?"/>
+                    <button type="object" name="action_back" string="Volver"
+                            class="btn-secondary" invisible="not preview"/>
+                    <button special="cancel" string="Cerrar" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_hr_roster_import" model="ir.actions.act_window">
+        <field name="name">Importar nómina</field>
+        <field name="res_model">hr.roster.import</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="hr_roster_import_view_form"/>
+        <field name="target">new</field>
+        <field name="context">{'dialog_size': 'extra-large'}</field>
+        <field name="group_ids" eval="[Command.link(ref('hr.group_hr_manager'))]"/>
+    </record>
+
+    <record id="hr_employee_tree_roster_import" model="ir.ui.view">
+        <field name="name">hr.employee.list.roster.import</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list/header" position="inside">
+                <button name="%(action_hr_roster_import)d" type="action" string="Importar nómina"
+                        display="always" groups="hr.group_hr_manager"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

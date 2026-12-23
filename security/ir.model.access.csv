@@ -3,3 +3,4 @@ access_hr_employee_job_assignment_hr_user,hr.employee.job.assignment RR. HH.,mod
 access_hr_employee_job_assignment_sector_manager,hr.employee.job.assignment responsable de sector,model_hr_employee_job_assignment,group_sector_manager,1,1,1,0
 access_hr_employee_departure_hr_user,hr.employee.departure RR. HH.,model_hr_employee_departure,hr.group_hr_user,1,1,1,1
 access_hr_turnover_report_hr_user,hr.turnover.report RR. HH.,model_hr_turnover_report,hr.group_hr_user,1,1,1,1
+access_hr_roster_import_manager,Importar nómina,model_hr_roster_import,hr.group_hr_manager,1,1,1,1

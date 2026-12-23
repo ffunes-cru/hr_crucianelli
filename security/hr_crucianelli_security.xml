@@ -17,6 +17,15 @@
     </record>
 
     <data noupdate="1">
+        <record id="hr_roster_import_company_rule" model="ir.rule">
+            <field name="name">Importar nómina según empresas habilitadas</field>
+            <field name="model_id" ref="model_hr_roster_import"/>
+            <field name="domain_force">[
+                ('company_id', 'in', company_ids),
+                ('preview_company_ids', 'not any', [('id', 'not in', company_ids)]),
+            ]</field>
+        </record>
+
         <record id="hr_employee_job_assignment_company_rule" model="ir.rule">
             <field name="name">Puestos secundarios: multiempresa</field>
             <field name="model_id" ref="model_hr_employee_job_assignment"/>
