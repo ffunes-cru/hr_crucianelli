@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="hr_job_view_form_roster" model="ir.ui.view">
+        <field name="name">hr.job.form.roster</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_roster_occupants" type="object" class="oe_stat_button"
+                        icon="fa-users" string="Personas asignadas" groups="hr.group_hr_user"/>
+            </xpath>
+        </field>
+    </record>
+
     <!-- El catálogo estándar de puestos está en Configuración › Reclutamiento, que solo ve el administrador de
          Empleados. RR. HH. lo abre desde Empleados, con el sector y la empresa a la vista. -->
     <record id="hr_job_view_list" model="ir.ui.view">

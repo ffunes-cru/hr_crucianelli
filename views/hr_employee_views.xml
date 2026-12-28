@@ -40,13 +40,122 @@
         </field>
     </record>
 
+    <record id="view_employee_roster_form" model="ir.ui.view">
+        <field name="name">hr.employee.form.roster</field>
+        <field name="model">hr.employee</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Nómina">
+                <sheet>
+                    <group>
+                        <group string="Datos personales">
+                            <field name="name" string="Colaborador" required="True"
+                                   readonly="context.get('roster_jobs_only')"/>
+                            <field name="legajo" invisible="context.get('roster_jobs_only')"/>
+                            <field name="identification_id" string="DNI" invisible="context.get('roster_jobs_only')"/>
+                            <field name="cuil" invisible="context.get('roster_jobs_only')"/>
+                            <field name="birthday" invisible="context.get('roster_jobs_only')"/>
+                        </group>
+                        <group string="Datos laborales">
+                            <field name="company_id" options="{'no_create': True}"
+                                   readonly="context.get('roster_jobs_only')"/>
+                            <field name="department_id" string="Sector" options="{'no_create': True}"/>
+                            <field name="job_id" string="Puesto principal" options="{'no_create': True}"
+                                   domain="[('company_id', 'in', [False, company_id])]"/>
+                            <field name="additional_department_ids" widget="many2many_tags"
+                                   domain="[('id', '!=', department_id)]" options="{'no_create': True}"
+                                   invisible="context.get('roster_jobs_only')"/>
+                            <field name="work_email" widget="email" invisible="context.get('roster_jobs_only')"/>
+                            <field name="contract_date_start" string="Fecha de ingreso"
+                                   invisible="context.get('roster_jobs_only')"/>
+                            <field name="integra_direccion" invisible="context.get('roster_jobs_only')"/>
+                        </group>
+                    </group>
+                    <separator string="Puestos secundarios"/>
+                    <field name="job_assignment_ids" context="{'default_employee_id': id}">
+                        <list editable="bottom" decoration-muted="not is_current">
+                            <field name="job_id" options="{'no_create': True}"
+                                   domain="[('company_id', 'in', [False, parent.company_id])]"/>
+                            <field name="department_id" options="{'no_create': True}"
+                                   domain="[('company_id', 'in', [False, parent.company_id])]"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="is_current"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="hr_employee_roster_create" model="ir.actions.act_window">
+        <field name="name">Alta manual</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_employee_roster_form"/>
+        <field name="target">new</field>
+        <field name="group_ids" eval="[Command.link(ref('hr.group_hr_user'))]"/>
+    </record>
+
     <record id="view_employee_tree" model="ir.ui.view">
         <field name="name">hr.employee.list.hr_crucianelli</field>
         <field name="model">hr.employee</field>
         <field name="inherit_id" ref="hr.view_employee_tree"/>
         <field name="arch" type="xml">
+            <xpath expr="//list/header" position="inside">
+                <button name="%(hr_employee_roster_create)d" type="action" string="Alta manual"
+                        display="always" groups="hr.group_hr_user"/>
+            </xpath>
             <field name="name" position="before">
-                <field name="legajo" optional="show"/>
+                <field name="legajo" string="Legajo" readonly="1"/>
+            </field>
+            <xpath expr="//list" position="attributes">
+                <attribute name="default_order">name, id</attribute>
+            </xpath>
+            <field name="name" position="attributes">
+                <attribute name="string">Colaborador</attribute>
+            </field>
+            <field name="name" position="after">
+                <field name="work_email" position="move"/>
+                <xpath expr="//list/field[@name='company_id'][@optional]" position="move"/>
+                <field name="department_id" position="move"/>
+                <field name="job_id" position="move"/>
+                <field name="identification_id" string="DNI" groups="hr.group_hr_user" readonly="1" optional="show"/>
+                <field name="cuil" groups="hr.group_hr_user" readonly="1" optional="show"/>
+                <field name="contract_date_start" position="move"/>
+                <field name="roster_status" widget="badge" groups="hr.group_hr_user"
+                       decoration-success="roster_status == 'active'" decoration-muted="roster_status == 'inactive'"/>
+                <button name="get_formview_action" type="object" string="Legajo digital" icon="fa-folder-open-o"
+                        groups="hr.group_hr_user"/>
+                <button name="action_edit_roster" type="object" string="Editar" icon="fa-pencil"
+                        groups="hr.group_hr_user"/>
+                <button name="action_edit_roster_jobs" type="object" string="Puestos" icon="fa-briefcase"
+                        groups="hr.group_hr_user"/>
+                <button name="action_register_roster_departure" type="object" string="Registrar baja"
+                        icon="fa-user-times" invisible="roster_status != 'active'" groups="hr.group_hr_user"/>
+            </field>
+            <field name="work_email" position="attributes">
+                <attribute name="string">Correo laboral</attribute>
+                <attribute name="optional">show</attribute>
+            </field>
+            <xpath expr="//list/field[@name='company_id'][@optional]" position="attributes">
+                <attribute name="optional">show</attribute>
+            </xpath>
+            <field name="department_id" position="attributes">
+                <attribute name="string">Sector</attribute>
+            </field>
+            <field name="job_id" position="attributes">
+                <attribute name="string">Puesto</attribute>
+            </field>
+            <field name="contract_date_start" position="attributes">
+                <attribute name="string">Fecha de ingreso</attribute>
+                <attribute name="optional">show</attribute>
+            </field>
+            <field name="work_phone" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </field>
+            <field name="parent_id" position="attributes">
+                <attribute name="optional">hide</attribute>
             </field>
         </field>
     </record>
@@ -58,12 +167,44 @@
         <field name="arch" type="xml">
             <field name="name" position="after">
                 <field name="legajo"/>
+                <field name="identification_id" string="DNI" groups="hr.group_hr_user"/>
                 <field name="cuil" groups="hr.group_hr_user"/>
             </field>
             <filter name="inactive" position="before">
                 <filter name="scheduled_departure" string="Con baja programada" groups="hr.group_hr_user"
                         domain="[('scheduled_departure_date', '!=', False)]"/>
+                <separator/>
+            </filter>
+            <filter name="inactive" position="attributes">
+                <attribute name="string">Inactivos</attribute>
             </filter>
         </field>
     </record>
+
+    <record id="hr.open_view_employee_list_my" model="ir.actions.act_window">
+        <field name="view_mode">list,kanban,form,activity,graph,pivot</field>
+        <field name="context">{'chat_icon': True}</field>
+    </record>
+    <record id="hr.act_hr_employee_tree_view" model="ir.actions.act_window.view">
+        <field name="sequence" eval="5"/>
+    </record>
+
+    <record id="hr.menu_hr_employee_payroll" model="ir.ui.menu">
+        <field name="name">Nómina activa</field>
+    </record>
+
+    <record id="hr_employee_inactive_roster_action" model="ir.actions.act_window">
+        <field name="name">Nómina inactiva</field>
+        <field name="path">nomina-inactiva</field>
+        <field name="res_model">hr.employee</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="hr.view_employee_tree"/>
+        <field name="search_view_id" ref="hr.view_employee_filter"/>
+        <field name="domain">[('company_id', 'in', allowed_company_ids), ('active', '=', False)]</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="group_ids" eval="[Command.link(ref('hr.group_hr_user'))]"/>
+    </record>
+
+    <menuitem id="hr_employee_inactive_roster_menu" name="Nómina inactiva" parent="hr.menu_hr_root"
+              action="hr_employee_inactive_roster_action" sequence="5" groups="hr.group_hr_user"/>
 </odoo>
