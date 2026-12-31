@@ -17,9 +17,9 @@ a pocas. Si es la primera vez en Odoo, leer antes [Primeros pasos](primeros-paso
 |---|---|---|---|
 | 1 | Crear una persona con legajo, CUIL y fecha de ingreso | Queda guardada. Con un legajo repetido o un CUIL mal escrito no deja guardar | [Ver](uso/empleados/legajo-cuil.md) |
 | 2 | Cargar una novedad y seguir con otra usando **Guardar y nuevo** | La primera queda **Aprobada** y el formulario vuelve vacío | [Ver](uso/novedades/cargar.md) |
-| 3 | Cargar vacaciones buscando a la persona por legajo | Quedan **Aprobadas** y el saldo baja esos días | [Ver](uso/novedades/vacaciones-cargar.md) |
+| 3 | Cargar vacaciones desde **Novedades**, eligiendo el tipo **Vacaciones LCT** | Quedan **Aprobadas** y el saldo baja esos días | [Ver](uso/novedades/vacaciones-cargar.md) |
 | 4 | Cambiar las fechas de esas vacaciones | El saldo se corrige solo | [Ver](uso/novedades/vacaciones-saldos.md) |
-| 5 | Tildar varias vacaciones y hacer clic en **Registrar aviso** | Cada una dice si fue en término o con menos de 45 días | [Ver](uso/novedades/vacaciones-aviso.md) |
+| 5 | En la misma lista, tildar varias vacaciones y hacer clic en **Registrar aviso** | Cada una dice si fue en término o con menos de 45 días | [Ver](uso/novedades/vacaciones-aviso.md) |
 | 6 | Abrir el cronograma y pasar de mes | Se ve quién falta cada día y cuántos por sector | [Ver](uso/novedades/vacaciones-cronograma.md) |
 | 7 | Registrar una baja con fecha futura desde la lista de empleados | La persona sigue activa, con el aviso en su ficha | [Ver](uso/empleados/egresos-cargar.md) |
 | 8 | Anular esa baja | El aviso desaparece | [Ver](uso/empleados/egresos-modificar.md) |

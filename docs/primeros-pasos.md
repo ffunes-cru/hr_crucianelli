@@ -7,8 +7,8 @@ Lo que conviene saber antes de cargar algo. Vale para todas las pantallas.
 El cuadrado de puntitos, arriba a la izquierda, muestra las aplicaciones: **Empleados**, **Asistencias** y
 **Novedades**. Los menús de cada una quedan en la barra de arriba. Si no entran todos, el resto está en el **+**.
 
-En esta guía, **Novedades ‣ Vacaciones ‣ Cronograma por sector** quiere decir: entrar a Novedades, abrir el menú
-Vacaciones y elegir Cronograma por sector.
+En esta guía, **Novedades ‣ Reportes ‣ Indicador de ausentismo** quiere decir: entrar a Novedades, abrir el menú
+Reportes y elegir Indicador de ausentismo.
 
 ## Guardar y descartar
 

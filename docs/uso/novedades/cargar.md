@@ -1,11 +1,11 @@
 # Cargar una novedad
 
-Una novedad es un registro con persona, tipo, fechas y descripción: una enfermedad, una licencia, una falta.
-Se cargan en la aplicación **Novedades**, menú **Novedades**.
+Una novedad es un registro con persona, tipo, fechas y descripción: vacaciones, una enfermedad, una licencia, una
+falta. Se cargan todas en la aplicación **Novedades**, menú **Novedades**.
 
 :::{note}
-Las vacaciones tienen su propio menú: ver [Cargar vacaciones](vacaciones-cargar.md). Llegadas tarde, salidas
-anticipadas y fichadas faltantes no son novedades: salen del reloj y se resuelven en el
+Las vacaciones se cargan igual, con algunas reglas propias: ver [Cargar vacaciones](vacaciones-cargar.md). Llegadas
+tarde, salidas anticipadas y fichadas faltantes no son novedades: salen del reloj y se resuelven en el
 [Control de fichadas](../asistencias/control.md).
 :::
 
@@ -13,6 +13,7 @@ anticipadas y fichadas faltantes no son novedades: salen del reloj y se resuelve
 
 | Código | Novedad | Se carga en |
 |---|---|---|
+| VAC | Vacaciones LCT | Días corridos |
 | ENF | Ausencia por enfermedad | Días |
 | ART | Accidente laboral (ART) | Días |
 | PERM_MED | Permiso médico | Horas |
@@ -22,8 +23,7 @@ anticipadas y fichadas faltantes no son novedades: salen del reloj y se resuelve
 | CAPAC | Capacitación | Horas |
 
 - Piden certificado: ENF, ART y PERM_MED.
-- Cuentan para el ausentismo: todos menos CAPAC.
-- Las vacaciones son otro tipo más (*Vacaciones LCT*), pero se manejan desde su menú.
+- Cuentan para el ausentismo: todos menos VAC y CAPAC.
 
 RR. HH. puede crear tipos nuevos y cambiar estos. Ver
 [Configurar las novedades y los feriados](../../administracion/novedades.md#tipos-de-novedad).
@@ -47,6 +47,13 @@ de fichadas la toma. También se crea sola cuando se
 :::{important}
 Un tipo puede tener un tope de días por novedad. Si la novedad lo supera, Odoo no deja guardarla.
 :::
+
+## Buscar una novedad
+
+La lista de **Novedades** muestra todo, vacaciones incluidas. A la izquierda se elige la **empresa**, el **tipo** y el
+**sector**. Los filtros **Vacaciones** y **Todo menos vacaciones** están en la flecha de la barra de búsqueda.
+
+Para ver quién tiene algo vigente en una fecha está **Novedades ‣ Novedades por día**, que también filtra por tipo.
 
 ## Cargar varias novedades a la vez
 
