@@ -20,8 +20,7 @@ Se calculan según la antigüedad al 31 de diciembre del año:
 
 ## Asignar a mano
 
-1. Entrar a **Novedades ‣ Vacaciones ‣ Saldos de vacaciones LCT** y hacer clic en **Asignar vacaciones de un
-   año**.
+1. Entrar a **Novedades ‣ Saldos de vacaciones** y hacer clic en **Asignar vacaciones de un año**.
 2. Elegir el año.
 3. Hacer clic en **Asignar**.
 

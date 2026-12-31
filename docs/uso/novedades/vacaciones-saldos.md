@@ -5,7 +5,7 @@ RR. HH.
 
 ## Ver los saldos
 
-1. Entrar a **Novedades ‣ Vacaciones ‣ Saldos de vacaciones LCT**.
+1. Entrar a **Novedades ‣ Saldos de vacaciones**.
 2. Buscar a la persona y el año.
 
 La pantalla muestra, por persona y año:
