@@ -33,9 +33,24 @@
                             <field name="departures_neutral"/>
                         </group>
                     </group>
+                    <group string="Egresos sobre dotación inicial">
+                        <field name="opening_departure_reference" invisible="1"/>
+                        <field name="opening_departure_headcount"/>
+                        <field name="opening_departure_total"/>
+                        <field name="opening_departure_rate" invisible="not opening_departure_headcount"/>
+                        <div class="text-muted" colspan="2" invisible="opening_departure_headcount">
+                            Sin dotación inicial para calcular el porcentaje.
+                        </div>
+                        <div class="text-muted" colspan="2" invisible="not opening_departure_reference">
+                            Cierre confirmado por RR. HH.
+                        </div>
+                    </group>
                     <p class="text-muted">
                         Rotación = egresos efectivos del período / dotación promedio × 100. La dotación
                         promedio es la del inicio más la del final, dividido dos.
+                    </p>
+                    <p class="text-muted">
+                        Egresos sobre dotación inicial = (egresos efectivos ÷ dotación inicial) × 100.
                     </p>
                 </sheet>
                 <footer>

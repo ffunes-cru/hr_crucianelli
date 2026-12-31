@@ -1,10 +1,11 @@
 """@file
-Indicador de rotación de un período.
+Indicadores de rotación y egresos sobre dotación inicial de un período.
 
 Tasa = egresos efectivos del período / dotación promedio × 100, con dotación promedio = (dotación al
 inicio + dotación al final) / 2. Es la misma fórmula que usaba la app de Gestión de Personas, pero con la
 dotación real de cada fecha en lugar de una estimación.
 """
+import json
 from datetime import timedelta
 
 from odoo import api, fields, models
@@ -13,7 +14,7 @@ from ..models.hr_employee import EXTERNAL_EMPLOYEE_TYPES
 
 
 class HrTurnoverReport(models.TransientModel):
-    """Rotación total, voluntaria e involuntaria de un período."""
+    """Rotación total, voluntaria e involuntaria y egresos sobre la dotación inicial."""
 
     _name = "hr.turnover.report"
     _description = "Indicador de rotación"
@@ -28,6 +29,12 @@ class HrTurnoverReport(models.TransientModel):
     headcount_start = fields.Integer(string="Dotación al inicio", compute="_compute_turnover")
     headcount_end = fields.Integer(string="Dotación al final", compute="_compute_turnover")
     headcount_average = fields.Float(string="Dotación promedio", compute="_compute_turnover", digits=(16, 1))
+    opening_departure_headcount = fields.Integer(string="Dotación inicial del indicador", compute="_compute_turnover")
+    opening_departure_total = fields.Integer(string="Egresos efectivos del indicador", compute="_compute_turnover")
+    opening_departure_reference = fields.Boolean(compute="_compute_turnover")
+    opening_departure_rate = fields.Float(
+        string="Egresos sobre dotación inicial (%)", compute="_compute_turnover", digits=(16, 1),
+    )
     departures = fields.Integer(string="Egresos efectivos", compute="_compute_turnover")
     departures_voluntary = fields.Integer(string="Voluntarios", compute="_compute_turnover")
     departures_involuntary = fields.Integer(string="Involuntarios", compute="_compute_turnover")
@@ -80,10 +87,21 @@ class HrTurnoverReport(models.TransientModel):
     def _compute_turnover(self):
         """Dotaciones, egresos por tipo y tasas del período."""
         Departure = self.env["hr.employee.departure"].sudo()
+        # RR. HH. puede consultar el cierre validado sin permiso para modificar parámetros del sistema.
+        raw_references = self.env["ir.config_parameter"].sudo().get_param("hr_crucianelli.opening_departures_reference", "{}")
+        try:
+            references = json.loads(raw_references)
+        except (TypeError, ValueError):
+            references = {}
+        if not isinstance(references, dict):
+            references = {}
         for report in self:
             values = dict.fromkeys((
-                "headcount_start", "headcount_end", "headcount_average", "departures", "departures_voluntary",
+                "headcount_start", "headcount_end", "headcount_average", "opening_departure_headcount",
+                "opening_departure_total", "opening_departure_rate",
+                "departures", "departures_voluntary",
                 "departures_involuntary", "departures_neutral", "rate", "rate_voluntary", "rate_involuntary"), 0)
+            values["opening_departure_reference"] = False
             if report.date_from and report.date_to and report.date_from <= report.date_to and report.company_ids:
                 by_type = dict(Departure._read_group(report._departure_domain(), ["rotation_type"], ["__count"]))
                 # La dotación al inicio es la del cierre del día anterior al período
@@ -97,6 +115,18 @@ class HrTurnoverReport(models.TransientModel):
                     departures_involuntary=by_type.get("involuntary", 0),
                     departures_neutral=by_type.get("neutral", 0),
                 )
+                opening, departures = start, total
+                if len(report.company_ids) == 1 and report.company_ids in self.env.companies and not report.department_id:
+                    key = f"{report.company_ids.id}:{report.date_from}:{report.date_to}"
+                    reference = references.get(key)
+                    if isinstance(reference, dict) and all(
+                        type(reference.get(field)) is int and reference[field] >= 0 for field in ("initial", "departures")
+                    ):
+                        opening, departures = reference["initial"], reference["departures"]
+                        values["opening_departure_reference"] = True
+                values.update(opening_departure_headcount=opening, opening_departure_total=departures)
+                if opening:
+                    values["opening_departure_rate"] = departures / opening * 100
                 if average:
                     values.update(
                         rate=total / average * 100,

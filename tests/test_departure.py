@@ -159,11 +159,48 @@ class TestDeparture(TransactionCase):
             "date_from": year_start, "date_to": self.today, "company_ids": [(6, 0, self.company.ids)]})
         self.assertEqual((report.headcount_start, report.headcount_end), (10, 8))
         self.assertEqual(report.headcount_average, 9)
+        self.assertEqual(report.opening_departure_rate, 20)
         self.assertEqual(
             (report.departures, report.departures_voluntary, report.departures_involuntary), (2, 1, 1))
         self.assertAlmostEqual(report.rate, 2 / 9 * 100, places=1)
         self.assertAlmostEqual(report.rate_voluntary, 1 / 9 * 100, places=1)
         self.assertEqual(self.Departure.search_count(report._departure_domain()), 2)
+
+    def test_egresos_sobre_dotacion_inicial_no_resta_las_altas(self):
+        report = self.env["hr.turnover.report"].create({
+            "date_from": self.today.replace(month=1, day=1),
+            "date_to": self.today,
+            "company_ids": [(6, 0, self.company.ids)],
+        })
+        self._departure(self.employees[1], self.today)
+        Employee = self.env["hr.employee"]
+        Employee.create({
+            "name": "Alta de prueba", "company_id": self.company.id, "department_id": self.sector.id,
+            "contract_date_start": self.today,
+        })
+        self.assertEqual((report.headcount_start, report.headcount_end, report.opening_departure_rate), (10, 10, 10))
+        self.assertEqual(report.rate, 10)
+
+        Employee.create({
+            "name": "Otra alta de prueba", "company_id": self.company.id, "department_id": self.sector.id,
+            "contract_date_start": self.today,
+        })
+        report.invalidate_recordset(["headcount_end", "opening_departure_rate"])
+        self.assertEqual((report.headcount_end, report.opening_departure_rate), (11, 10))
+
+    def test_cierre_confirmado_aplica_solo_a_empresa_y_periodo(self):
+        year_start = self.today.replace(month=1, day=1)
+        key = f"{self.company.id}:{year_start}:{self.today}"
+        self.env["ir.config_parameter"].sudo().set_param(
+            "hr_crucianelli.opening_departures_reference", '{"%s":{"initial":40,"departures":3}}' % key)
+        report = self.env["hr.turnover.report"].with_company(self.company).create({
+            "date_from": year_start, "date_to": self.today, "company_ids": [(6, 0, self.company.ids)],
+        })
+        self.assertEqual((report.opening_departure_headcount, report.opening_departure_total, report.opening_departure_rate),
+                         (40, 3, 7.5))
+        self.assertEqual((report.headcount_start, report.departures, report.rate), (10, 0, 0))
+        report.department_id = self.sector
+        self.assertFalse(report.opening_departure_reference)
 
     def test_los_externos_no_cuentan_en_la_rotacion(self):
         year_start = self.today.replace(month=1, day=1)
@@ -182,3 +219,4 @@ class TestDeparture(TransactionCase):
             "date_from": date(1990, 1, 1), "date_to": date(1990, 12, 31),
             "company_ids": [(6, 0, self.company.ids)]})
         self.assertEqual((report.headcount_average, report.rate), (0, 0))
+        self.assertEqual((report.opening_departure_headcount, report.opening_departure_rate), (0, 0))
