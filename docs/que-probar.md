@@ -25,6 +25,16 @@ a pocas. Si es la primera vez en Odoo, leer antes [Primeros pasos](primeros-paso
 | 8 | Anular esa baja | El aviso desaparece | [Ver](uso/empleados/egresos-modificar.md) |
 | 9 | Abrir un puesto y hacer clic en **Personas asignadas** | Están quienes lo tienen como principal o como secundario vigente | [Ver](uso/empleados/puestos-secundarios.md) |
 
+## RR. HH.: cierre de fábrica
+
+Usar **personas inventadas** y excluir a todos los demás sectores.
+
+| | Probar | Tiene que pasar | Guía |
+|---|---|---|---|
+| 25 | Crear un cierre y hacer clic en **Calcular** | Todos terminan el mismo día y el primero depende de sus días. No se cargó nada | [Ver](uso/novedades/vacaciones-cierre.md) |
+| 26 | Hacer clic en **Cargar vacaciones** | Quedan **Aprobadas** y el saldo en 0. Quien ya se había tomado días está en **Para revisar** | [Ver](uso/novedades/vacaciones-cierre.md) |
+| 27 | Cambiar el último día, calcular y cargar de nuevo | Se corren las fechas, sin duplicar | [Ver](uso/novedades/vacaciones-cierre.md) |
+
 ## RR. HH.: fichadas
 
 | | Probar | Tiene que pasar | Guía |
@@ -77,5 +87,5 @@ No poner nombres, legajos, CUIL ni certificados en el aviso, tampoco en las capt
 
 ## Lo que todavía no está
 
-- Cierre de fábrica y carga de vacaciones por grupos.
+- Cargar vacaciones a un grupo con fechas fijas, por fuera del cierre de fábrica.
 - Traspaso de capacitaciones, evaluaciones y organigramas de la aplicación anterior.
