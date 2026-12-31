@@ -32,6 +32,7 @@ En **Novedades ‣ Novedades**, elegir **Vacaciones LCT** en el panel de la izqu
 vacaciones en una fecha, **Novedades ‣ Novedades por día** con ese mismo tipo.
 
 :::{seealso}
+- [Cargar el cierre de fábrica](vacaciones-cierre.md)
 - [Consultar los saldos de vacaciones](vacaciones-saldos.md)
 - [Registrar el aviso](vacaciones-aviso.md)
 - [Ver el cronograma](vacaciones-cronograma.md)

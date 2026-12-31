@@ -13,6 +13,7 @@ Guía de uso para RR. HH., Dirección y los responsables.
 | Registrar una baja | [Registrar una baja](uso/empleados/egresos-cargar.md) |
 | Cargar una enfermedad, licencia o falta | [Cargar una novedad](uso/novedades/cargar.md) |
 | Cargar vacaciones | [Cargar vacaciones](uso/novedades/vacaciones-cargar.md) |
+| Cargar las vacaciones del cierre de fábrica | [Cierre de fábrica](uso/novedades/vacaciones-cierre.md) |
 | Saber cuántos días le quedan a alguien | [Saldos de vacaciones](uso/novedades/vacaciones-saldos.md) |
 | Ver quién está de vacaciones | [Cronograma de vacaciones](uso/novedades/vacaciones-cronograma.md) |
 | Registrar que se avisaron las vacaciones | [Aviso de vacaciones](uso/novedades/vacaciones-aviso.md) |
@@ -83,6 +84,7 @@ uso/novedades/cargar
 uso/novedades/certificados
 uso/novedades/vacaciones-asignar
 uso/novedades/vacaciones-cargar
+uso/novedades/vacaciones-cierre
 uso/novedades/vacaciones-saldos
 uso/novedades/vacaciones-aviso
 uso/novedades/vacaciones-cronograma
